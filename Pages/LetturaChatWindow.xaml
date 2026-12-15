@@ -1,0 +1,46 @@
+<Window x:Class="CodeMasterAI.Pages.LetturaChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Lettura chat — CodeMasterAI"
+        Height="640" Width="820"
+        MinHeight="420" MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_OnLoaded">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{DynamicResource Theme.Shell}" Padding="16,10"
+            BorderBrush="{DynamicResource Theme.Shell.Accent}" BorderThickness="0,0,0,1">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Content="Esporta…" MinWidth="90" Padding="14,6" Margin="0,0,8,0"
+                  Style="{DynamicResource Theme.ShellDarkButton}"
+                  Click="Esporta_OnClick"
+                  ToolTip="Salva questa chat come file HTML"/>
+          <Button Content="Stampa…" MinWidth="90" Padding="14,6" Margin="0,0,8,0"
+                  Style="{DynamicResource Theme.ShellDarkButton}"
+                  Click="Stampa_OnClick"
+                  ToolTip="Apre il dialog stampante di Windows"/>
+          <Button Content="Chiudi" MinWidth="90" Padding="14,6"
+                  Style="{DynamicResource Theme.ShellDarkButton}"
+                  IsCancel="True" Click="Chiudi_OnClick"/>
+        </StackPanel>
+        <TextBlock x:Name="TxtTitolo" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                   FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" Margin="0,0,12,0"
+                   Foreground="{DynamicResource Theme.Shell.Foreground}"/>
+      </DockPanel>
+    </Border>
+    <Border Style="{DynamicResource Theme.ContentPanel}" Padding="12">
+      <DockPanel>
+        <TextBlock x:Name="TxtPeriodo" DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"
+                   Style="{DynamicResource Theme.Muted}"/>
+        <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="0"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+          <wv2:WebView2 x:Name="VistaChat"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        DefaultBackgroundColor="White"/>
+        </Border>
+      </DockPanel>
+    </Border>
+  </DockPanel>
+</Window>

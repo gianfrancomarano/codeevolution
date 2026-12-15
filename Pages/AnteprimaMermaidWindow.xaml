@@ -1,0 +1,60 @@
+<Window x:Class="CodeMasterAI.Pages.AnteprimaMermaidWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Anteprima grafico — CodeMasterAI"
+        Height="720" Width="960"
+        MinHeight="420" MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_OnLoaded">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="10">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <DockPanel Grid.Row="0" Margin="0,0,0,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <TextBlock Text="Tipo" VerticalAlignment="Center" Margin="0,0,6,0"
+                     Style="{DynamicResource Theme.Muted}"/>
+          <ComboBox x:Name="CmbTipo"
+                    MinWidth="120" MaxWidth="160"
+                    VerticalAlignment="Center"
+                    Margin="0,0,14,0"
+                    ToolTip="Disposizione del grafico (come in chat)"
+                    SelectionChanged="CmbTipo_OnSelectionChanged"/>
+          <Button Content="Zoom −" MinWidth="72" Padding="10,4" Margin="0,0,6,0"
+                  Click="ZoomMeno_OnClick"
+                  ToolTip="Riduci"/>
+          <Button Content="Zoom +" MinWidth="72" Padding="10,4" Margin="0,0,6,0"
+                  Click="ZoomPiu_OnClick"
+                  ToolTip="Ingrandisci"/>
+          <Button Content="Adatta" MinWidth="72" Padding="10,4" Margin="0,0,12,0"
+                  Click="ZoomReset_OnClick"
+                  ToolTip="Adatta il grafo alla finestra"/>
+          <Button Content="Stampa…" MinWidth="100" Padding="12,4" Margin="0,0,8,0"
+                  Style="{DynamicResource Theme.AccentButton}"
+                  Click="Stampa_OnClick"
+                  ToolTip="Stampa solo il grafico"/>
+          <Button Content="Chiudi" MinWidth="90" Padding="12,4"
+                  IsCancel="True" Click="Chiudi_OnClick"/>
+        </StackPanel>
+        <TextBlock Text="Trascina i nodi per spostarli · rotella per zoom"
+                   VerticalAlignment="Center" TextWrapping="Wrap"
+                   Style="{DynamicResource Theme.Muted}"/>
+      </DockPanel>
+      <Border Grid.Row="1" Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="0"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+              ClipToBounds="True">
+        <Grid>
+          <Grid x:Name="PannelloGrafo" Background="White" ClipToBounds="True"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+          <Border x:Name="PannelloErrore" Style="{DynamicResource Theme.InfoBox}"
+                  BorderThickness="1" Padding="16" Margin="16" Visibility="Collapsed"
+                  VerticalAlignment="Top" HorizontalAlignment="Stretch">
+            <TextBlock x:Name="TxtErrore" TextWrapping="Wrap"/>
+          </Border>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

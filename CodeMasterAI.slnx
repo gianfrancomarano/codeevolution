@@ -1,0 +1,40 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="../../CheckUpdate/CheckUpdate/CheckUpdate.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CheckUpdate/CheckUpdateHelper/CheckUpdateHelper.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/SoftStoreHelper/SoftStoreHelper.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/SoftStoreWPFHelper/SoftStoreWPFHelper.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/CustomHelpGenerate/CustomHelpGenerate.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/CustomWPFControls/CustomWPFControls.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/AnalysisLayerAI/AnalysisLayerAI.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../CommonLibrary/Net80/ChatLayerAI/ChatLayerAI.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="CodeMasterAI.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../../SoftStore/SoftStoreAPI/SoftStoreAPI.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="../Cmai.ScenarioTests/Cmai.ScenarioTests.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>
+
+

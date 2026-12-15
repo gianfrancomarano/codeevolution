@@ -1,0 +1,123 @@
+<Window x:Class="CodeMasterAI.Pages.SceltaRuoloWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Produzione e modalità — CodeMasterAI"
+        Width="640"
+        Height="700"
+        MinWidth="520"
+        MinHeight="700"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Closing="Window_OnClosing">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="18" ClipToBounds="True">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0" Text="Produzione e modalità"
+                 FontWeight="SemiBold" FontSize="16" Margin="0,0,0,8"
+                 Foreground="{DynamicResource Theme.Foreground}"/>
+      <TextBlock Grid.Row="1" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Style="{DynamicResource Theme.Muted}"
+                 Text="Indica la cartella o solution di produzione e la modalità di lavoro. In Analisi lavori sulla produzione. In Manutenzione e Sviluppo, se in Preferenze è indicata la Cartella di Lavoro Temporanea, CodeMasterAI prepara la copia; se è vuota, lavori sulla produzione."/>
+      <TextBlock x:Name="TxtLimiteLicenza" Grid.Row="2" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Style="{DynamicResource Theme.Muted}" Visibility="Collapsed"/>
+
+      <ScrollViewer Grid.Row="3"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <StackPanel HorizontalAlignment="Stretch">
+          <TextBlock Text="Cartella di Produzione" FontWeight="SemiBold" Margin="0,0,0,4"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource Theme.Foreground}"/>
+          <Grid Margin="0,0,0,14" HorizontalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="TxtProduzione" Grid.Column="0" Padding="6,4"
+                     HorizontalAlignment="Stretch"
+                     TextWrapping="Wrap"
+                     VerticalContentAlignment="Center"
+                     ToolTip="Solution (.sln) o cartella di produzione. In Analisi ci lavori direttamente. In Manutenzione e Sviluppo è l’origine della copia solo se la Cartella di Lavoro Temporanea è impostata."/>
+            <Button Grid.Column="1" Content="Sfoglia…" Padding="12,6" Margin="8,0,0,0"
+                    VerticalAlignment="Top"
+                    Click="SfogliaProduzione_OnClick"
+                    ToolTip="Seleziona un file .sln/.slnx oppure un file nella cartella di progetto"/>
+          </Grid>
+          <TextBlock Text="Modalità di lavoro" FontWeight="SemiBold" Margin="0,0,0,8"
+                     TextWrapping="Wrap"
+                     Foreground="{DynamicResource Theme.Foreground}"/>
+          <Border x:Name="CardAnalisi" Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="14" Margin="0,0,0,10"
+                  HorizontalAlignment="Stretch"
+                  Cursor="Hand" MouseLeftButtonDown="CardAnalisi_OnClick">
+            <Grid HorizontalAlignment="Stretch">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <RadioButton x:Name="RadioAnalisi" Grid.Column="0" GroupName="RuoloCmai"
+                           IsChecked="True" VerticalAlignment="Top" Margin="0,2,10,0"/>
+              <StackPanel Grid.Column="1" HorizontalAlignment="Stretch">
+                <TextBlock Text="Analisi" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Theme.Foreground}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Style="{DynamicResource Theme.Muted}"
+                           Text="Solo capire e studiare la solution. Non puoi modificare, eliminare o creare file. Linguaggio semplice e descrittivo, senza codice."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border x:Name="CardManutenzione" Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="14" Margin="0,0,0,10"
+                  HorizontalAlignment="Stretch"
+                  Cursor="Hand" MouseLeftButtonDown="CardManutenzione_OnClick">
+            <Grid HorizontalAlignment="Stretch">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <RadioButton x:Name="RadioManutenzione" Grid.Column="0" GroupName="RuoloCmai"
+                           VerticalAlignment="Top" Margin="0,2,10,0"/>
+              <StackPanel Grid.Column="1" HorizontalAlignment="Stretch">
+                <TextBlock Text="Manutenzione" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Theme.Foreground}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Style="{DynamicResource Theme.Muted}"
+                           Text="Correzioni e modifiche a file già presenti (anche per il debug), con conferma. Non puoi creare file nuovi né eliminare file interi. In chat solo riferimenti, senza codice."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border x:Name="CardSviluppo" Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="14" Margin="0,0,0,10"
+                  HorizontalAlignment="Stretch"
+                  Cursor="Hand" MouseLeftButtonDown="CardSviluppo_OnClick">
+            <Grid HorizontalAlignment="Stretch">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <RadioButton x:Name="RadioSviluppo" Grid.Column="0" GroupName="RuoloCmai"
+                           VerticalAlignment="Top" Margin="0,2,10,0"/>
+              <StackPanel Grid.Column="1" HorizontalAlignment="Stretch">
+                <TextBlock Text="Sviluppo" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource Theme.Foreground}"/>
+                <TextBlock TextWrapping="Wrap" Margin="0,6,0,0" Style="{DynamicResource Theme.Muted}"
+                           Text="Agente pieno: analisi, modifica, eliminazione e creazione file (con conferma). Linguaggio tecnico senza limiti; codice e patch in chat."/>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <Button x:Name="BtnAnnulla" Content="Annulla" Padding="14,6" Margin="0,0,8,0"
+                IsCancel="True" Visibility="Collapsed" Click="Annulla_OnClick"/>
+        <Button x:Name="BtnConferma" Content="Conferma e continua" Padding="14,6"
+                Style="{DynamicResource Theme.AccentButton}"
+                IsDefault="True" Click="Conferma_OnClick"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,139 @@
+<Window x:Class="CodeMasterAI.Pages.StoricoChatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Storico chat e registro — CodeMasterAI"
+        Height="640" Width="1100"
+        MinHeight="440" MinWidth="800"
+        WindowStartupLocation="CenterOwner"
+        Loaded="Window_OnLoaded">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="0">
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Style="{DynamicResource Theme.Shell}" Padding="14,10">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <Button x:Name="BtnApri" Content="Apri in sola lettura" MinWidth="150" Padding="12,6" Margin="0,0,8,0"
+                    Style="{DynamicResource Theme.AccentButton}" Click="Apri_OnClick"
+                    ToolTip="Apre la conversazione selezionata in una finestra dedicata"/>
+            <Button x:Name="BtnEsportaLog" Content="Esporta registro…" MinWidth="130" Padding="12,6" Margin="0,0,8,0"
+                    Style="{DynamicResource Theme.ShellDarkButton}"
+                    Click="EsportaLog_OnClick"
+                    ToolTip="Salva il registro servizio collegato alla sessione in un file .md"/>
+            <Button Content="Chiudi" MinWidth="90" Padding="12,6" IsCancel="True"
+                    Style="{DynamicResource Theme.ShellDarkButton}"
+                    Click="Chiudi_OnClick"/>
+          </StackPanel>
+          <StackPanel>
+            <TextBlock Text="Storico chat e registro" FontWeight="SemiBold" FontSize="16"
+                       Foreground="{DynamicResource Theme.Shell.Foreground}"/>
+            <TextBlock TextWrapping="Wrap" Margin="0,4,16,0"
+                       Foreground="{DynamicResource Theme.Shell.ForegroundMuted}"
+                       Text="Solo chat archiviate (dopo Svuota). Seleziona a sinistra: a destra conversazione e registro."/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border DockPanel.Dock="Bottom" Style="{DynamicResource Theme.Shell}" Padding="14,8">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="Elimina precedenti a" VerticalAlignment="Center" Margin="0,0,8,0"
+                     Foreground="{DynamicResource Theme.Shell.Foreground}"/>
+          <DatePicker x:Name="DpSoglia" Width="172" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <Button Content="Elimina precedenti…" MinWidth="140" Padding="10,4" Margin="0,0,12,0"
+                  Style="{DynamicResource Theme.ShellDarkButton}"
+                  Click="EliminaPrecedenti_OnClick"
+                  ToolTip="Elimina le sessioni archiviate (e i registri collegati) e gli ZIP con data precedente a quella scelta"/>
+          <Button x:Name="BtnEliminaSelezionata" Content="Elimina selezionata" MinWidth="140" Padding="10,4"
+                  Style="{DynamicResource Theme.ShellDarkButton}"
+                  Click="EliminaSelezionate_OnClick"
+                  ToolTip="Elimina la sessione selezionata, il registro collegato e gli ZIP dello stesso giorno"/>
+        </StackPanel>
+      </Border>
+
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="300" MinWidth="220"/>
+          <ColumnDefinition Width="6"/>
+          <ColumnDefinition Width="*" MinWidth="360"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{DynamicResource Theme.ContentPanel}" BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource Theme.Border}" Padding="0">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Sessioni archiviate" FontWeight="SemiBold" Margin="12,10,12,6"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <ListBox x:Name="ListaSessioni"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     SelectionChanged="ListaSessioni_OnSelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="4,6">
+                    <TextBlock Text="{Binding TitoloLista}" FontWeight="SemiBold" TextWrapping="Wrap"
+                               Foreground="{DynamicResource Theme.Foreground}"
+                               MaxHeight="48" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding PeriodoLista}" FontSize="11" Margin="0,4,0,0"
+                               Style="{DynamicResource Theme.Muted}" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding EtichettaRegistro}" FontSize="11" Margin="0,4,0,0"
+                               Style="{DynamicResource Theme.Muted}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch"
+                      Background="{DynamicResource Theme.Border}"/>
+
+        <Border Grid.Column="2" Style="{DynamicResource Theme.ContentPanel}" Padding="12">
+          <Grid>
+            <TextBlock x:Name="TxtListaVuota"
+                       Visibility="Collapsed"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       TextAlignment="Center"
+                       Margin="24"
+                       Style="{DynamicResource Theme.Muted}"
+                       Text="Nessuna chat conservata. Premi Svuota nella finestra principale per archiviarla qui."/>
+
+            <TabControl x:Name="TabsDettaglio" Visibility="Visible">
+              <TabItem Header="Conversazione">
+                <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="0" Margin="0,8,0,0">
+                  <wv2:WebView2 x:Name="VistaChat"
+                                HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch"
+                                DefaultBackgroundColor="White"/>
+                </Border>
+              </TabItem>
+              <TabItem Header="Registro">
+                <DockPanel Margin="0,8,0,0">
+                  <CheckBox x:Name="ChkACapo" DockPanel.Dock="Top" Margin="0,0,0,8"
+                            Content="A capo automatico (mostra tutta la riga nella finestra)"
+                            IsChecked="True"
+                            Checked="ChkACapo_OnChanged" Unchecked="ChkACapo_OnChanged"
+                            ToolTip="Se attivo, le righe lunghe vanno a capo nella finestra senza scroll orizzontale"/>
+                  <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="6"
+                          Background="{DynamicResource Theme.Surface}">
+                    <TextBox x:Name="TxtLog"
+                             IsReadOnly="True"
+                             AcceptsReturn="True"
+                             TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Disabled"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             Foreground="{DynamicResource Theme.Foreground}"
+                             FontFamily="Consolas" FontSize="12pt"/>
+                  </Border>
+                </DockPanel>
+              </TabItem>
+            </TabControl>
+          </Grid>
+        </Border>
+      </Grid>
+    </DockPanel>
+  </Border>
+</Window>

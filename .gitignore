@@ -1,0 +1,12 @@
+﻿# NetPublisher — esclusioni .NET (evita fallimento di git add su .vs/bin/obj)
+.vs/
+.vscode/
+bin/
+obj/
+packages/
+*.user
+*.suo
+*.userosscache
+TestResults/
+_build_check/
+BackupDati/

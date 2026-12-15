@@ -1,0 +1,691 @@
+<theme:ThemedWindow x:Class="CodeMasterAI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="clr-namespace:CustomWPFControls;assembly=CustomWPFControls"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="CodeMasterAI"
+        BrandAccent="AI"
+        Subtitle="Analisi e controllo per soluzioni Visual Studio"
+        Height="720" Width="1280"
+        MinWidth="1024" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        Icon="pack://application:,,,/Assets/codemaster.ico"
+        Closing="MainWindow_OnClosing"
+        PreviewKeyDown="MainWindow_OnPreviewKeyDown">
+    <theme:ThemedWindow.TitleBarContent>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                <TextBlock x:Name="IcoHeaderOnline" FontFamily="Segoe Fluent Icons" Text="&#xE709;" FontSize="{DynamicResource Theme.FontSize}"
+                   Foreground="#27AE60" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBlock x:Name="TxtHeaderOnline" Text="OnLine : Servizio AI di Prova" FontSize="{DynamicResource Theme.FontSize}" FontWeight="SemiBold"
+                   Foreground="#27AE60"
+                   VerticalAlignment="Center"
+                   ToolTip="Verde: servizio AI disponibile. Arancione: offline / sola lettura."/>
+            </StackPanel>
+            <!-- Nascosti: enable/stato licenza riusati dal code-behind -->
+            <StackPanel Visibility="Collapsed">
+                <Button x:Name="BtnApriCartella" Click="ApriCartella_OnClick"/>
+                <Button x:Name="BtnApriInVs" Click="ApriInVisualStudio_OnClick" IsEnabled="False"/>
+                <Button x:Name="BtnCompila" Click="CompilaSoluzione_OnClick" IsEnabled="False"/>
+                <Button x:Name="BtnImportaProduzione" Click="ImportaProduzione_OnClick" Visibility="Collapsed"/>
+                <Button x:Name="BtnAttivaLicenza" Click="AttivaLicenza_OnClick"/>
+                <Button x:Name="BtnLicenzaAttivata" Click="LicenzaAttivata_OnClick" Visibility="Collapsed"/>
+                <TextBlock x:Name="TxtLicenzaHeader" Text="Attiva Licenza"/>
+            </StackPanel>
+            <Button x:Name="BtnAggiornamenti" Style="{DynamicResource Theme.DangerButton}"
+              Margin="0,0,0,0" Visibility="Collapsed"
+              ToolTip="Aggiornamento disponibile: al click l'app si chiude, si aggiorna e si riapre"
+              Click="Aggiornamenti_OnClick">
+                <TextBlock Text="Aggiornamenti disponibili" FontSize="{DynamicResource Theme.FontSize}"/>
+            </Button>
+        </StackPanel>
+    </theme:ThemedWindow.TitleBarContent>
+
+    <DockPanel>
+        <!-- Barra soluzione: sfondo body -->
+        <Border DockPanel.Dock="Top" Style="{DynamicResource Theme.ContentPanel}"
+            BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnApriSoluzione"
+                            Style="{DynamicResource Theme.AccentButton}"
+                            Margin="0,0,8,0" Padding="10,4"
+                            Height="{DynamicResource Theme.ControlHeight}"
+                            Click="ApriSoluzione_OnClick"
+                            ToolTip="Apri una soluzione Visual Studio (.sln / .slnx)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8B7;" FontSize="{DynamicResource Theme.FontSize}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Apri Soluzione" FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnApriIdeDebug"
+                            Style="{DynamicResource Theme.AccentButton}"
+                            Margin="0,0,8,0" Padding="10,4"
+                            Height="{DynamicResource Theme.ControlHeight}"
+                            Click="ApriIdeDebug_OnClick"
+                            IsEnabled="False"
+                            ToolTip="Apre la solution nell’ambiente impostato in Preferenze → Ambiente IDE">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8A5;" FontSize="{DynamicResource Theme.FontSize}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="TxtApriIdeDebug" Text="Apri Visual Studio"
+                                       FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnBackupWorkspace"
+                            Style="{DynamicResource Theme.AccentButton}"
+                            Margin="0,0,8,0" Padding="10,4"
+                            Height="{DynamicResource Theme.ControlHeight}"
+                            Click="BackupWorkspace_OnClick"
+                            ToolTip="Crea una copia di sicurezza ZIP"
+                            IsEnabled="False">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE896;" FontSize="{DynamicResource Theme.FontSize}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Backup" FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnEsportaProduzione" Style="{DynamicResource Theme.AccentButton}" Margin="0,0,8,0"
+                  Click="EsportaProduzione_OnClick"
+                  Visibility="Collapsed"
+                  Height="{DynamicResource Theme.ControlHeight}"
+                  ToolTip="Riporta le modifiche dall’area di lavoro alla cartella di produzione (esclusi bin, obj, .vs, .cmai).">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE898;" FontSize="{DynamicResource Theme.FontSize}"
+                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="Esporta" FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnRipristinaVersioneBarra"
+                  Click="RipristinaVersione_OnClick"
+                  Style="{DynamicResource Theme.AccentButton}"
+                  Margin="0,0,8,0"
+                  Height="{DynamicResource Theme.ControlHeight}"
+                  ToolTip="Elenco copie di sicurezza ZIP"
+                  IsEnabled="False">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE777;" FontSize="{DynamicResource Theme.FontSize}"
+                         VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Ripristina" FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnMenu"
+                            Style="{DynamicResource Theme.AccentButton}"
+                            Padding="10,4"
+                            Height="{DynamicResource Theme.ControlHeight}"
+                            Click="Menu_OnClick"
+                            ToolTip="Importazione, strumenti e impostazioni">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE700;" FontSize="{DynamicResource Theme.FontSize}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="Menu" FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE70D;" FontSize="10"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"/>
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="MenuPrincipale"
+                                         MinWidth="260"
+                                         HasDropShadow="True"
+                                         Opened="MenuPrincipale_OnOpened">
+                                <ContextMenu.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.32" Color="Black"/>
+                                </ContextMenu.Effect>
+                                <MenuItem x:Name="MiApriSoluzione" Header="Apri soluzione…" Click="ApriSoluzione_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8B7;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem x:Name="MiImporta" Header="Importa da produzione…" Click="ImportaProduzione_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE896;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem x:Name="MiEsporta" Header="Esporta in produzione…" Click="EsportaProduzione_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xEDE1;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem x:Name="MiBackup" Header="Backup ZIP" Click="BackupWorkspace_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE896;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem x:Name="MiRipristina" Header="Ripristina ZIP…" Click="RipristinaVersione_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE777;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem x:Name="MiCompila" Header="Compila ed esegui…" Click="CompilaSoluzione_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE7B3;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem x:Name="MiAggiungiProgetto" Header="Aggiungi progetto…" Visibility="Collapsed" Click="AggiungiProgetto_OnClick"/>
+                                <MenuItem x:Name="MiApriInVs" Header="Apri con Visual Studio" Visibility="Collapsed" Click="ApriInVisualStudio_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8A5;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem x:Name="MiLicenza" Header="Attiva Licenza" Click="AttivaLicenza_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8D7;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Preferenze…" Click="PreferenzeHost_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE713;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Impostazioni AI…" Click="Ai_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE115;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Storico chat e registro…" Click="StoricoChat_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE81C;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Aiuto" Click="Help_OnClick">
+                                    <MenuItem.Icon>
+                                        <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE897;" FontSize="14"
+                                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                </StackPanel>
+                <StackPanel x:Name="PannelloSoluzioneSelezionata" VerticalAlignment="Center" Margin="0,0,12,0"
+                            Visibility="Collapsed">
+                    <TextBlock Text="Soluzione selezionata"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+                    <TextBlock x:Name="TxtSoluzioneHeader"
+                       Text="Nessuna soluzione aperta"
+                       TextWrapping="Wrap"
+                       Margin="0,2,0,0"
+                       Foreground="{DynamicResource Theme.ForegroundMuted}"
+                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StatusBar DockPanel.Dock="Bottom" x:Name="FooterStatusBar">
+            <StatusBar.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <DockPanel LastChildFill="True"/>
+                </ItemsPanelTemplate>
+            </StatusBar.ItemsPanel>
+            <StatusBarItem DockPanel.Dock="Right">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TxtBusySecondi" Text="" MinWidth="36" Margin="0,0,8,0"
+                         VerticalAlignment="Center" FontWeight="SemiBold"
+                         Foreground="{DynamicResource Theme.ForegroundMuted}"
+                         Visibility="Collapsed"
+                         ToolTip="Secondi trascorsi"/>
+                    <TextBlock x:Name="TxtBusyPercentuale" Text="" MinWidth="34" Margin="0,0,6,0"
+                         VerticalAlignment="Center" FontWeight="SemiBold"
+                         Foreground="{DynamicResource Theme.ForegroundMuted}"
+                         Visibility="Collapsed"
+                         ToolTip="Stima complessiva. Durante la ricezione resta al valore raggiunto e la barra passa all'animazione virtuale."/>
+                    <ProgressBar x:Name="BarBusy" Width="220" MinWidth="120" Height="12"
+                         Minimum="0" Maximum="100" Value="0" IsIndeterminate="False"
+                         Foreground="{DynamicResource Theme.Accent}"
+                         Visibility="Collapsed" Margin="0,0,12,0" VerticalAlignment="Center"
+                         ToolTip="Avanzamento complessivo; durante la ricezione della risposta passa a indeterminato."/>
+                    <StackPanel x:Name="PanelSemaforoModalita" Orientation="Horizontal" VerticalAlignment="Center"
+                                Margin="0,0,0,0" Visibility="Collapsed">
+                        <Ellipse x:Name="EllisseSemaforoModalita" Width="10" Height="10"
+                                 VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock x:Name="TxtSemaforoModalita" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource Theme.Foreground}"/>
+                    </StackPanel>
+                </StackPanel>
+            </StatusBarItem>
+            <StatusBarItem>
+                <DockPanel>
+                    <Ellipse x:Name="DotBusy" DockPanel.Dock="Left" Width="8" Height="8" Margin="0,0,8,0"
+                   Fill="{DynamicResource Theme.Accent}" Opacity="0.35" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtStatus" DockPanel.Dock="Left" Text="Pronto." VerticalAlignment="Center" Margin="0,0,12,0"
+                     TextTrimming="CharacterEllipsis"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource Theme.Foreground}"
+                     ToolTip="Stato dell’operazione"/>
+                    <TextBlock x:Name="TxtChatStatus" Text="" VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource Theme.ForegroundMuted}"
+                     ToolTip="Dettaglio (tempo, note)"/>
+                </DockPanel>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid x:Name="GrigliaPrincipale">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ColTree" Width="420" MinWidth="200"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition x:Name="ColChat" Width="*" MinWidth="320"/>
+                <ColumnDefinition Width="5"/>
+                <ColumnDefinition x:Name="ColCronologia" Width="0" MinWidth="0"/>
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="PannelloTree" Grid.Column="0" Style="{DynamicResource Theme.ContentPanel}" Padding="8">
+                <DockPanel>
+                        <DockPanel x:Name="BarraEsploraSoluzione" DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <Button x:Name="BtnRicercaTree" DockPanel.Dock="Right"
+                    Margin="8,0,0,0" Padding="6,4" VerticalAlignment="Center"
+                    Click="RicercaTree_OnClick"
+                    ToolTip="Cerca file per nome (F3)"
+                    AutomationProperties.Name="Ricerca (F3)">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE721;"
+                                           FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button x:Name="BtnContenutoTree" DockPanel.Dock="Right"
+                    Margin="8,0,0,0" Padding="6,4" VerticalAlignment="Center"
+                    Click="RicercaContenuto_OnClick"
+                    ToolTip="Cerca nel contenuto dei file della soluzione (F6)"
+                    AutomationProperties.Name="Contenuto (F6)">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8A5;"
+                                           FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                            </Button>
+                            <Button x:Name="BtnAggiornaTree" DockPanel.Dock="Right"
+                    Margin="8,0,0,0" Padding="6,4" VerticalAlignment="Center"
+                    Click="AggiornaTree_OnClick"
+                    ToolTip="Rilegge l'elenco file della soluzione o cartella (come F5)"
+                    AutomationProperties.Name="Aggiorna">
+                                <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE72C;"
+                                           FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                            </Button>
+                            <TextBlock Text="Esplora soluzione" FontWeight="SemiBold" VerticalAlignment="Center"
+                       TextTrimming="None" TextWrapping="NoWrap"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+                        </DockPanel>
+                        <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="4">
+                            <TreeView x:Name="TreeSoluzione"
+                      BorderThickness="0"
+                      Background="{DynamicResource Theme.Surface}"
+                      Foreground="{DynamicResource Theme.Foreground}"
+                      SelectedItemChanged="TreeSoluzione_OnSelectedItemChanged"
+                      TreeViewItem.Expanded="TreeSoluzione_OnExpanded"
+                      TreeViewItem.Collapsed="TreeSoluzione_OnCollapsed"
+                      PreviewMouseLeftButtonDown="TreeSoluzione_OnPreviewMouseLeftButtonDown"
+                      PreviewMouseLeftButtonUp="TreeSoluzione_OnPreviewMouseLeftButtonUp"
+                      PreviewMouseMove="TreeSoluzione_OnPreviewMouseMove"
+                      PreviewMouseRightButtonDown="TreeSoluzione_OnPreviewMouseRightButtonDown"
+                      MouseDoubleClick="TreeSoluzione_OnMouseDoubleClick"
+                      ContextMenuOpening="TreeMenu_OnOpening">
+                                <TreeView.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Tag="allega" Header="Allega alla domanda" Click="TreeMenu_Allega_OnClick"
+                            ToolTip="Allega file, cartelle o progetti selezionati alla domanda in corso (Ctrl+Shift+A)"/>
+                                        <MenuItem Tag="escludi" Header="Escludi dalla tree" Click="TreeMenu_Escludi_OnClick"
+                            ToolTip="Nasconde i selezionati (come Exclude in Visual Studio). Persistito in .cmai"/>
+                                        <MenuItem Tag="mostraEsclusi" Header="Mostra elementi esclusi" IsCheckable="True"
+                            Click="TreeMenu_MostraEsclusi_OnClick"
+                            ToolTip="Se attivo: gli esclusi compaiono in tree e entrano nella ricerca contesto"/>
+                                        <MenuItem Tag="gestisciEsclusi" Header="Gestisci esclusi…" Click="TreeMenu_GestisciEsclusi_OnClick"
+                            ToolTip="Elenco esclusi: puoi ripristinarli tutti in tree"/>
+                                        <Separator/>
+                                        <MenuItem Tag="aggiorna" Header="Aggiorna" Click="TreeMenu_Aggiorna_OnClick"
+                            ToolTip="Rilegge la soluzione (come F5)"/>
+                                        <MenuItem Tag="comprimi" Header="Comprimi" Click="TreeMenu_Comprimi_OnClick"
+                            ToolTip="Mostra solo le cartelle dei progetti (solution aperta, progetti chiusi)"/>
+                                        <MenuItem Tag="esplodi" Header="Esplodi" Click="TreeMenu_Esplodi_OnClick"
+                            ToolTip="Apre la solution e tutti i progetti"/>
+                                        <MenuItem Tag="progettoAvvio" Header="Imposta come progetto da eseguire"
+                                                  IsCheckable="True"
+                                                  Click="TreeMenu_ProgettoAvvio_OnClick"
+                                                  ToolTip="Marca il progetto in grassetto come progetto di avvio per l’IDE di debug"/>
+                                        <Separator/>
+                                        <MenuItem Tag="anteprima" Header="Anteprima" Click="TreeMenu_Anteprima_OnClick"
+                            ToolTip="Apre il file in una finestra di sola lettura (stile editor)"/>
+                                        <MenuItem Tag="aggiungiProgetto" Header="Aggiungi progetto…" Visibility="Collapsed" Click="AggiungiProgetto_OnClick"/>
+                                        <MenuItem Tag="apriVs" Header="Apri con Visual Studio" Visibility="Collapsed" Click="TreeMenu_ApriVs_OnClick"
+                            ToolTip="Apre il file selezionato in Visual Studio (se in esecuzione)"/>
+                                        <MenuItem Tag="explorer" Header="Mostra in Esplora file" Click="TreeMenu_ApriExplorer_OnClick"
+                            ToolTip="Apre la cartella del file in Esplora risorse"/>
+                                        <Separator/>
+                                        <MenuItem Tag="copiaPath" Header="Copia percorso" Click="TreeMenu_CopiaPercorso_OnClick"
+                            ToolTip="Copia il percorso completo negli appunti"/>
+                                        <MenuItem Tag="copiaNome" Header="Copia nome" Click="TreeMenu_CopiaNome_OnClick"
+                            ToolTip="Copia solo il nome file negli appunti"/>
+                                        <Separator/>
+                                        <MenuItem Tag="rinomina" Header="Rinomina…" Click="TreeMenu_Rinomina_OnClick"
+                            ToolTip="Rinomina il file o la cartella selezionati"/>
+                                        <MenuItem Tag="elimina" Header="Elimina (Cestino)…" Click="TreeMenu_Elimina_OnClick"
+                            ToolTip="Sposta nel Cestino di Windows"/>
+                                        <Separator/>
+                                        <MenuItem Tag="proprieta" Header="Proprietà" Click="TreeMenu_Proprieta_OnClick"
+                            ToolTip="Mostra proprietà del file o della cartella"/>
+                                    </ContextMenu>
+                                </TreeView.ContextMenu>
+                                <TreeView.ItemTemplate>
+                                    <HierarchicalDataTemplate ItemsSource="{Binding Children}">
+                                        <StackPanel Orientation="Horizontal" Margin="0,1">
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Opacity" Value="1"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsEscluso}" Value="True">
+                                                            <Setter Property="Opacity" Value="0.55"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
+                                            <Image Source="{Binding Icon}" Width="16" Height="16" Margin="0,0,6,0"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                               Foreground="{DynamicResource Theme.Foreground}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="Normal"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsEscluso}" Value="True">
+                                                                <Setter Property="FontStyle" Value="Italic"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding IsProgettoAvvio}" Value="True">
+                                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </HierarchicalDataTemplate>
+                                </TreeView.ItemTemplate>
+                                <TreeView.ItemContainerStyle>
+                                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                                        <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                                        <Setter Property="Padding" Value="2,1"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsMultiSelected}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource Theme.Accent}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TreeView.ItemContainerStyle>
+                            </TreeView>
+                        </Border>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter x:Name="SplitTree" Grid.Column="1" Width="5" HorizontalAlignment="Stretch"
+                    DragCompleted="SplitLayout_OnDragCompleted"/>
+
+            <Border Grid.Column="2" Style="{DynamicResource Theme.ContentPanel}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" MinHeight="120"/>
+                        <RowDefinition Height="5"/>
+                        <!-- Min: pulsanti + 1 riga testo; senza allegati il TextBox usa tutta l’altezza del pannello -->
+                        <RowDefinition x:Name="RowInputChat" Height="176" MinHeight="168"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button x:Name="BtnToggleTree" DockPanel.Dock="Left"
+                      Click="ToggleTree_OnClick" Margin="0,0,8,0" Padding="6,4"
+                      VerticalAlignment="Center"
+                      ToolTip="Mostra o nasconde il pannello Esplora soluzione"
+                      AutomationProperties.Name="Esplora">
+                                <TextBlock x:Name="IcoToggleTree" FontFamily="Segoe Fluent Icons" Text="&#xE8A0;"
+                                           FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                            </Button>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Padding="6,4" Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Click="EsportaChat_OnClick"
+                        ToolTip="Salva la conversazione corrente come file HTML"
+                        AutomationProperties.Name="Esporta…">
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xEDE1;"
+                                               FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button Padding="6,4" Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Click="StampaChat_OnClick"
+                        ToolTip="Stampa la conversazione corrente"
+                        AutomationProperties.Name="Stampa…">
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE749;"
+                                               FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button x:Name="BtnVediLog" Padding="6,4"
+                        Margin="0,0,8,0" VerticalAlignment="Center"
+                        Click="VediLog_OnClick"
+                        ToolTip="Apri il registro servizio completo"
+                        AutomationProperties.Name="Vedi Log">
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE8FD;"
+                                               FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button x:Name="BtnSessioneAttiva" Padding="6,4"
+                        Margin="0,0,8,0" VerticalAlignment="Center"
+                        Click="SchedaSessione_OnClick"
+                        ToolTip="Sessione attiva: memoria del lavoro in corso (obiettivo, decisioni, file)"
+                        AutomationProperties.Name="Sessione Attiva">
+                                    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE82D;"
+                                               FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                                </Button>
+                                <Button x:Name="BtnToggleCronologia"
+                        Padding="6,4" VerticalAlignment="Center"
+                        Click="ToggleCronologia_OnClick"
+                        ToolTip="Mostra o nasconde la cronologia domande"
+                        AutomationProperties.Name="Cronologia">
+                                    <TextBlock x:Name="IcoToggleCronologia" FontFamily="Segoe Fluent Icons" Text="&#xE89F;"
+                                               FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Text="Conversazione" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource Theme.Foreground}"
+                                       ToolTip="Seleziona il testo e Ctrl+C per copiare; i percorsi File sono link"/>
+                        </DockPanel>
+                        <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="0"
+                    Background="{DynamicResource Theme.Surface}">
+                            <wv2:WebView2 x:Name="ChatTranscript"
+                            MinHeight="120"
+                            HorizontalAlignment="Stretch"
+                            VerticalAlignment="Stretch"
+                            Focusable="False"
+                            KeyboardNavigation.IsTabStop="False"
+                            DefaultBackgroundColor="White"/>
+                        </Border>
+                    </DockPanel>
+                    <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                        ResizeDirection="Rows" ShowsPreview="True"
+                        Background="{DynamicResource Theme.Border}"
+                        DragCompleted="SplitLayout_OnDragCompleted"/>
+                    <DockPanel Grid.Row="2">
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0" LastChildFill="False">
+                            <Button x:Name="BtnInvia" DockPanel.Dock="Left" Content="Invia" Click="Invia_OnClick"
+                      Style="{DynamicResource Theme.AccentButton}"
+                      Margin="0,0,8,0" Padding="8,4" VerticalAlignment="Center"
+                      ToolTip="Invia la domanda all'assistente (Invio dalla casella)"/>
+                            <Button x:Name="BtnConferma" DockPanel.Dock="Left" Content="Conferma" Click="Conferma_OnClick"
+                      Margin="0,0,8,0" Padding="8,4" VerticalAlignment="Center"
+                      ToolTip="Autorizza la modifica proposta o conferma la richiesta in attesa di CMAI"/>
+                            <Button Content="Incolla" Click="IncollaTestoNellInput_OnClick" DockPanel.Dock="Left"
+                      Margin="0,0,8,0" Padding="8,4" VerticalAlignment="Center"
+                      ToolTip="Incolla dagli appunti: testo nella casella; immagini e file come allegati"/>
+                            <Button x:Name="BtnSvuotaConversazione" DockPanel.Dock="Left" Content="Svuota"
+                      Click="SvuotaConversazione_OnClick" Margin="0,0,8,0" Padding="8,4"
+                      VerticalAlignment="Center"
+                      ToolTip="Chiude la chat corrente e la conserva nello Storico"/>
+                            <Button x:Name="BtnAnnullaOperazione" DockPanel.Dock="Left" Content="Annulla"
+                      Margin="0,0,8,0" Padding="8,4" VerticalAlignment="Center"
+                      Visibility="Collapsed"
+                      Click="AnnullaOperazione_OnClick"
+                      ToolTip="Annulla l'operazione in corso"/>
+                            <!-- Dock Right: primo = più a destra → visuale: Stato | ▲ | ▼ -->
+                            <Button x:Name="BtnFineRisposta" DockPanel.Dock="Right" Content="▼"
+                      Click="FineRisposta_OnClick" Margin="8,0,0,0" Padding="0,4"
+                      Width="40" Height="28" VerticalAlignment="Center" HorizontalContentAlignment="Center"
+                      ToolTip="Nella Cronologia: voce sotto (più recente)"/>
+                            <Button x:Name="BtnInizioRisposta" DockPanel.Dock="Right" Content="▲"
+                      Click="InizioRisposta_OnClick" Margin="8,0,0,0" Padding="0,4"
+                      Width="40" Height="28" VerticalAlignment="Center" HorizontalContentAlignment="Center"
+                      ToolTip="Nella Cronologia: voce sopra (più vecchia)"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <TextBlock Text="Stato" VerticalAlignment="Center" Margin="0,0,6,0"
+                                           Style="{DynamicResource Theme.Muted}"
+                                           ToolTip="Analizza/Modifica = chat. Obiettivo/Decisioni/… = aggiungi alla Sessione attiva."/>
+                                <ComboBox x:Name="ComboStatoComunicazione"
+                                          MinWidth="130" Padding="8,4" VerticalAlignment="Center"
+                                          SelectionChanged="ComboStatoComunicazione_OnSelectionChanged"
+                                          ToolTip="Analizza: domande. Modifica: proposte file (Manutenzione/Sviluppo). Campi scheda: Invio aggiunge alla Sessione attiva."/>
+                            </StackPanel>
+
+                        </DockPanel>
+                        <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="6,4"
+                    VerticalAlignment="Stretch"
+                    AllowDrop="True"
+                    PreviewDragOver="ZonaInput_OnPreviewDragOver" PreviewDrop="ZonaInput_OnPreviewDrop"
+                    Drop="ZonaInput_OnDrop" DragOver="ZonaInput_OnDragOver">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*" MinHeight="28"/>
+                                </Grid.RowDefinitions>
+                                <Border x:Name="PannelloAllegatiInput" Grid.Row="0" Visibility="Collapsed"
+                            MinHeight="56" Margin="0,0,0,6" Padding="4" Style="{DynamicResource Theme.Card}" BorderThickness="1">
+                                    <DockPanel>
+                                        <Button x:Name="BtnRimuoviTuttiAllegati" DockPanel.Dock="Right" Content="×"
+                                Padding="6,2" Margin="6,0,0,0" VerticalAlignment="Top"
+                                Click="RimuoviTuttiAllegati_OnClick" ToolTip="Rimuovi tutti gli allegati"/>
+                                        <ItemsControl x:Name="ListaAllegatiInput">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="0,0,6,6" Padding="4" BorderThickness="1"
+                                                BorderBrush="{DynamicResource Theme.Border}" Background="{DynamicResource Theme.Surface}"
+                                                ToolTip="{Binding Percorso}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image Source="{Binding Anteprima}" Width="48" Height="48"
+                                                    Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                                <Image.Style>
+                                                                    <Style TargetType="Image">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Anteprima}" Value="{x:Null}">
+                                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Image.Style>
+                                                            </Image>
+                                                            <TextBlock Text="{Binding Nome}" VerticalAlignment="Center"
+                                                    MaxWidth="220" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                                            <Button Tag="{Binding}" Click="RimuoviAllegato_OnClick" Content="×"
+                                                    Padding="4,0" VerticalAlignment="Center" ToolTip="Rimuovi allegato"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </DockPanel>
+                                </Border>
+                                <Grid Grid.Row="1">
+                                    <TextBlock x:Name="TxtInputPlaceholder"
+                                               Style="{DynamicResource Theme.Muted}"
+                                               Text="Scrivi la domanda…"
+                                               FontStyle="Italic"
+                                               Opacity="0.7"
+                                               Margin="12,10,8,0"
+                                               VerticalAlignment="Top"
+                                               IsHitTestVisible="False"/>
+                                    <TextBox x:Name="TxtInput"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="28"
+                         VerticalAlignment="Stretch"
+                         HorizontalAlignment="Stretch"
+                         VerticalContentAlignment="Top"
+                         VerticalScrollBarVisibility="Auto"
+                         HorizontalScrollBarVisibility="Disabled"
+                         Padding="6,6"
+                         Background="Transparent"
+                         AllowDrop="True"
+                         ToolTip="Chat libera entro i limiti della modalità. Invio = invia · Shift+Invio = nuova riga. Ctrl+V/Incolla = testo nella casella; immagini e file = allegati. Le scritture richiedono Stato Modifica e conferma."
+                         PreviewKeyDown="TxtInput_OnPreviewKeyDown"
+                         TextChanged="TxtInput_OnTextChanged"
+                         PreviewDragOver="ZonaInput_OnPreviewDragOver" PreviewDrop="ZonaInput_OnPreviewDrop"
+                         Drop="ZonaInput_OnDrop" DragOver="ZonaInput_OnDragOver">
+                                        <TextBox.CommandBindings>
+                                            <CommandBinding Command="ApplicationCommands.Paste"
+                                                            Executed="TxtInput_Paste_OnExecuted"/>
+                                        </TextBox.CommandBindings>
+                                        <TextBox.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Incolla" Click="IncollaTestoNellInput_OnClick"
+                                ToolTip="Testo nella casella; immagini e file come allegati"/>
+                                                <MenuItem Header="Incolla come allegato" Click="IncollaComeAllegato_OnClick"
+                                ToolTip="Testo come file .txt allegato; immagini e file come allegati"/>
+                                            </ContextMenu>
+                                        </TextBox.ContextMenu>
+                                    </TextBox>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="SplitCronologia" Grid.Column="3" Width="5" HorizontalAlignment="Stretch"
+                    Visibility="Collapsed"
+                    DragCompleted="SplitLayout_OnDragCompleted"/>
+
+            <Border x:Name="PannelloCronologia" Grid.Column="4" Style="{DynamicResource Theme.ContentPanel}" Padding="8"
+              Visibility="Collapsed">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*" MinHeight="80"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Padding="6,4" Margin="8,0,0,0"
+                                VerticalAlignment="Center"
+                                Click="StoricoChat_OnClick"
+                                ToolTip="Storico chat in sola lettura"
+                                AutomationProperties.Name="Storico chat">
+                            <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE81C;"
+                                       FontSize="{DynamicResource Theme.FontSize}" VerticalAlignment="Center"/>
+                        </Button>
+                        <TextBlock Text="Cronologia domande" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+                    </DockPanel>
+                    <ListBox Grid.Row="1" x:Name="ListaCronologia" DisplayMemberPath="Anteprima"
+                   MouseDoubleClick="ListaCronologia_OnMouseDoubleClick"
+                   SelectionChanged="ListaCronologia_OnSelectionChanged">
+                        <ListBox.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Ripeti"
+                          Click="RipetiVoceCronologia_OnClick"
+                          ToolTip="Copia la domanda nell'input"/>
+                                <MenuItem Header="Elimina domanda e risposta"
+                          Click="EliminaVoceCronologia_OnClick"
+                          ToolTip="Rimuove domanda e risposta dalla cronologia"/>
+                            </ContextMenu>
+                        </ListBox.ContextMenu>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</theme:ThemedWindow>

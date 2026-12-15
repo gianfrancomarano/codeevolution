@@ -1,0 +1,199 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CodeMasterAI</RootNamespace>
+    <AssemblyName>CodeMasterAI</AssemblyName>
+    <ApplicationIcon>Assets\codemaster.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <!-- OutputPath da Directory.Build.props → CodeMasterAI\Bin (niente sotto-cartella x64). -->
+    <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>
+    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
+    <Version>2.0.0</Version>
+    <PublishSingleFile>false</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+    <!-- Prodotto Windows x64 + UI/risorse italiano: solo satellite it (Roslyn). -->
+    <NeutralLanguage>it</NeutralLanguage>
+    <SatelliteResourceLanguages>it</SatelliteResourceLanguages>
+    <!-- Host solo Windows x64: evita Content multi-RID da SQLitePCL (win-x86/arm) in Solution Explorer.
+         Niente sotto-cartella RID nell'output. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <!-- CheckUpdate / CheckUpdateHelper restano net48 (portable): NU1702 intenzionale. -->
+    <NoWarn>$(NoWarn);NU1702</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DebugType>full</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="Directory.Build.props" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="AutomaticGraphLayout" Version="1.1.12" />
+    <PackageReference Include="AutomaticGraphLayout.Drawing" Version="1.1.12" />
+    <PackageReference Include="AutomaticGraphLayout.WpfGraphControl" Version="1.1.12" />
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.6.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" Version="5.6.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="10.11.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+    <PackageReference Include="PdfPig" Version="0.1.14" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <!-- Pin 9.x: evita MSB3277 (Roslyn/OpenXml vs Immutable 8 del ref net8). -->
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.1" />
+    <PackageReference Include="System.Reflection.Metadata" Version="10.0.1" />
+    <PackageReference Include="TreeSitter.DotNet" Version="1.3.0">
+      <ExcludeAssets>build;buildTransitive</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\CommonLibrary\Net80\ChatLayerAI\ChatLayerAI.csproj" />
+    <ProjectReference Include="..\..\CommonLibrary\Net80\CustomHelpGenerate\CustomHelpGenerate.csproj">
+      <SetTargetFramework>TargetFramework=net8.0-windows</SetTargetFramework>
+      <!-- RID host (win-x64) non deve propagarsi: multi-TFM altrimenti cerca obj\...\win-x64\ref\ assente. -->
+      <GlobalPropertiesToRemove>RuntimeIdentifier;SelfContained</GlobalPropertiesToRemove>
+    </ProjectReference>
+    <ProjectReference Include="..\..\CommonLibrary\Net80\CustomWPFControls\CustomWPFControls.csproj" />
+    <ProjectReference Include="..\..\CommonLibrary\Net80\SoftStoreHelper\SoftStoreHelper.csproj" />
+    <ProjectReference Include="..\..\CommonLibrary\Net80\SoftStoreWPFHelper\SoftStoreWPFHelper.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\codemaster-app-icon.png" />
+    <Resource Include="Assets\codemaster.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="appsettings.json" />
+    <EmbeddedResource Include="Resources\Chat\chat.css" />
+    <EmbeddedResource Include="Resources\Help\manuale-operativo.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Resources\Help\manuale-operativo.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>Help\manuale-operativo.html</Link>
+    </Content>
+    <!-- Solo nativi TreeSitter Windows x64 (package senza build targets). -->
+    <Content Include="$(NuGetPackageRoot)treesitter.dotnet\1.3.0\runtimes\win-x64\**\*">
+      <Link>runtimes\win-x64\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>runtimes\win-x64\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Resources\Skill\" />
+  </ItemGroup>
+  <Import Project="..\..\CheckUpdate\build\CheckUpdate.Host.targets" />
+  <!-- Solo nativi accanto all'exe. Microsoft.Data.Sqlite + SQLitePCL managed: li copia NuGet (10.0.15 / 2.1.13). -->
+  <Target Name="CopyNativeBesideExe" AfterTargets="Build;Publish">
+    <PropertyGroup>
+      <_Out>$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))</_Out>
+      <_Pub Condition="'$(PublishDir)' != ''">$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_Pub>
+      <WebView2Version Condition="'$(WebView2Version)' == ''">1.0.2903.40</WebView2Version>
+      <SqlitePclVersion Condition="'$(SqlitePclVersion)' == ''">2.1.13</SqlitePclVersion>
+      <_Wv2Loader>$(NuGetPackageRoot)microsoft.web.webview2\$(WebView2Version)\runtimes\win-x64\native\WebView2Loader.dll</_Wv2Loader>
+      <_SqliteNative>$(NuGetPackageRoot)sqlitepclraw.lib.e_sqlite3\$(SqlitePclVersion)\runtimes\win-x64\native\e_sqlite3.dll</_SqliteNative>
+    </PropertyGroup>
+    <ItemGroup>
+      <_NativeBeside Include="$(_Wv2Loader)" Condition="Exists('$(_Wv2Loader)')" />
+      <_NativeBeside Include="$(_SqliteNative)" Condition="Exists('$(_SqliteNative)')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_NativeBeside)" DestinationFolder="$(_Out)" SkipUnchangedFiles="true" Condition="'@(_NativeBeside)' != ''" />
+    <Copy SourceFiles="@(_NativeBeside)" DestinationFolder="$(_Pub)" SkipUnchangedFiles="true" Condition="'@(_NativeBeside)' != '' and '$(_Pub)' != '' and Exists('$(_Pub)')" />
+    <Warning Text="WebView2Loader.dll non trovato: WebView2 potrebbe non avviarsi. Path: $(_Wv2Loader)" Condition="!Exists('$(_Wv2Loader)')" />
+    <Warning Text="e_sqlite3.dll non trovato: SQLite potrebbe non avviarsi. Path: $(_SqliteNative)" Condition="!Exists('$(_SqliteNative)')" />
+  </Target>
+  <!-- Portable multi-DLL: cleanup rumore; tiene runtimes\win-x64 (TreeSitter); niente linux/osx. -->
+  <Target Name="PortablePublish_Finalize" AfterTargets="Publish" Condition="'$(PortableFolder)' == 'true'">
+    <PropertyGroup>
+      <_PortablePublishDir>$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_PortablePublishDir>
+    </PropertyGroup>
+    <Message Importance="high" Text="PortablePublish: cartella multi-DLL Windows x64 + IT (senza Costura)…" />
+    <ItemGroup>
+      <_PubNoise Include="$(_PortablePublishDir)*.pdb" />
+      <_PubNoise Include="$(_PortablePublishDir)*.db" />
+      <_PubNoise Include="$(_PortablePublishDir)*.db-wal" />
+      <_PubNoise Include="$(_PortablePublishDir)*.db-shm" />
+      <_PubNoise Include="$(_PortablePublishDir)softstore.xml" />
+      <_PubNoise Include="$(_PortablePublishDir)licenza.xml" />
+      <_PubNoise Include="$(_PortablePublishDir)prodotto.xml" />
+      <_PubNoise Include="$(_PortablePublishDir)*.so" />
+      <_PubNoise Include="$(_PortablePublishDir)*.dylib" />
+    </ItemGroup>
+    <Delete Files="@(_PubNoise)" ContinueOnError="true" Condition="'@(_PubNoise)' != ''" />
+    <!-- Dati solution/dev: mai nel programma neutro (residui da run sulla cartella publish). -->
+    <RemoveDir Directories="$(_PortablePublishDir).cmai" ContinueOnError="true" />
+    <RemoveDir Directories="$(_PortablePublishDir).cmai-host" ContinueOnError="true" />
+    <!-- Template AnalysisLayerAI: interni, non in distribuzione portable. -->
+    <RemoveDir Directories="$(_PortablePublishDir)Templates" ContinueOnError="true" />
+    <CallTarget Targets="StripNonWindowsRuntimesAndNonItalianSatellites" />
+    <CallTarget Targets="CopyCheckUpdateExeOnPublish" />
+    <CallTarget Targets="CopySoftStoreHelperOnPublish" />
+  </Target>
+  <!-- SoftStoreHelper accanto all'exe (portable multi-DLL; niente Costura). -->
+  <Target Name="CopySoftStoreHelperOnPublish" AfterTargets="Publish">
+    <PropertyGroup>
+      <_SshDll>$(TargetDir)SoftStoreHelper.dll</_SshDll>
+      <_PublishOut Condition="'$(PublishDir)' != ''">$([System.IO.Path]::GetFullPath('$(PublishDir)'))</_PublishOut>
+    </PropertyGroup>
+    <Copy SourceFiles="$(_SshDll)" DestinationFolder="$(_PublishOut)" SkipUnchangedFiles="true" Condition="Exists('$(_SshDll)') and '$(_PublishOut)' != ''" />
+    <Warning Text="SoftStoreHelper.dll assente in TargetDir dopo Build: la UI licenza portable può fallire." Condition="!Exists('$(_SshDll)')" />
+  </Target>
+  <!-- Sempre dopo Publish (anche senza PortableFolder): togli .cmai residua nella dest. -->
+  <Target Name="PublishNeutral_StripCmai" AfterTargets="Publish">
+    <PropertyGroup>
+      <_StripCmaiDir Condition="'$(PublishDir)' != ''">$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_StripCmaiDir>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_StripCmaiDir).cmai" ContinueOnError="true" Condition="'$(_StripCmaiDir)' != ''" />
+    <RemoveDir Directories="$(_StripCmaiDir).cmai-host" ContinueOnError="true" Condition="'$(_StripCmaiDir)' != ''" />
+    <RemoveDir Directories="$(_StripCmaiDir)Templates" ContinueOnError="true" Condition="'$(_StripCmaiDir)' != ''" />
+  </Target>
+  <!-- Dopo Build/Publish: solo runtimes\win-x64 + satellite it; niente .so/.dylib in root. -->
+  <Target Name="StripNonWindowsRuntimesAndNonItalianSatellites" AfterTargets="Build;Publish">
+    <PropertyGroup>
+      <_OutStrip>$([MSBuild]::EnsureTrailingSlash('$(TargetDir)'))</_OutStrip>
+      <_PubStrip Condition="'$(PublishDir)' != ''">$([MSBuild]::EnsureTrailingSlash('$(PublishDir)'))</_PubStrip>
+      <_OutRt>$(_OutStrip)runtimes\</_OutRt>
+      <_PubRt Condition="'$(_PubStrip)' != ''">$(_PubStrip)runtimes\</_PubRt>
+    </PropertyGroup>
+    <ItemGroup>
+      <_RidDrop Include="linux-arm;linux-arm64;linux-armel;linux-mips64;linux-musl-arm;linux-musl-arm64;linux-musl-riscv64;linux-musl-s390x;linux-musl-x64;linux-ppc64le;linux-riscv64;linux-s390x;linux-x64;linux-x86;osx-arm64;osx-x64;unix;browser-wasm;win-arm;win-arm64;win-x86;win10-arm;win10-arm64;win10-x86" />
+      <_SatDir Include="cs;de;en;en-GB;en-US;es;fr;ja;ko;pl;pt-BR;pt-PT;ru;tr;zh-Hans;zh-Hant;it-CH" />
+      <_UnixNativeOut Include="$(_OutStrip)*.so" />
+      <_UnixNativeOut Include="$(_OutStrip)*.dylib" />
+      <_UnixNativePub Include="$(_PubStrip)*.so" Condition="'$(_PubStrip)' != ''" />
+      <_UnixNativePub Include="$(_PubStrip)*.dylib" Condition="'$(_PubStrip)' != ''" />
+    </ItemGroup>
+    <RemoveDir Directories="@(_RidDrop->'$(_OutRt)%(Identity)')" ContinueOnError="true" />
+    <RemoveDir Directories="@(_RidDrop->'$(_PubRt)%(Identity)')" ContinueOnError="true" Condition="'$(_PubRt)' != ''" />
+    <RemoveDir Directories="@(_SatDir->'$(_OutStrip)%(Identity)')" ContinueOnError="true" />
+    <RemoveDir Directories="@(_SatDir->'$(_PubStrip)%(Identity)')" ContinueOnError="true" Condition="'$(_PubStrip)' != '' and Exists('$(_PubStrip)')" />
+    <Delete Files="@(_UnixNativeOut)" ContinueOnError="true" Condition="'@(_UnixNativeOut)' != ''" />
+    <Delete Files="@(_UnixNativePub)" ContinueOnError="true" Condition="'@(_UnixNativePub)' != ''" />
+  </Target>
+  <Target Name="PortablePublish_FilterResolvedFiles" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.pdb'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.so')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').EndsWith('.dylib'))" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('.cmai\')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('.cmai/')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('.cmai'))" />
+      <!-- Templates AnalysisLayerAI: interni, mai in publish/produzione. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('Templates')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('Templates\')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').StartsWith('Templates/')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\Templates\')) OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/Templates/'))" />
+      <!-- RID non Windows x64 (TreeSitter/SQLite multi-platform). -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\linux'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/linux'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\osx'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/osx'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\unix'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/unix'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\win-arm'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/win-arm'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\win-x86'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/win-x86'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes\browser'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('runtimes/browser'))" />
+      <!-- Satellite diverse da it. -->
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\cs\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\de\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\en\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\en-US\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\en-GB\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\es\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\fr\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\ja\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\ko\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\pl\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\pt-BR\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\pt-PT\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\ru\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\tr\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\zh-Hans\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('\zh-Hant\'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/cs/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/de/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/en/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/en-US/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/es/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/fr/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/ja/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/ko/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/pl/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/pt-BR/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/ru/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/tr/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/zh-Hans/'))&#xA;                                       OR $([System.String]::Copy('%(ResolvedFileToPublish.RelativePath)').Contains('/zh-Hant/'))" />
+    </ItemGroup>
+  </Target>
+</Project>

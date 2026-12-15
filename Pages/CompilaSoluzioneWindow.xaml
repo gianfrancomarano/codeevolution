@@ -1,0 +1,72 @@
+<Window x:Class="CodeMasterAI.Pages.CompilaSoluzioneWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Compila ed esegui — CodeMasterAI"
+        Height="560" Width="720"
+        MinHeight="420" MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="16">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Text="Compila ed esegui"
+                 FontWeight="SemiBold" FontSize="16" Margin="0,0,0,4"
+                 Foreground="{DynamicResource Theme.Foreground}"/>
+      <TextBlock x:Name="TxtStato" DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+                 FontWeight="SemiBold"
+                 Foreground="{DynamicResource Theme.Foreground}"
+                 Text="Scegli il progetto. Prima di avviarlo, verifica che usi solo dati di test."/>
+      <CheckBox x:Name="ChkAmbienteTest" DockPanel.Dock="Top" Margin="0,0,0,10"
+                Content="Ho verificato che il progetto usa l'ambiente e il database di test (oppure non accede a dati reali)."
+                ToolTip="Senza questa conferma CMAI non avvia il progetto. Per le applicazioni web usa la configurazione di Sviluppo con un database di test separato dalla produzione."
+                Checked="ChkAmbienteTest_OnChanged" Unchecked="ChkAmbienteTest_OnChanged"/>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+        <Button x:Name="BtnAnnulla" Content="Annulla" MinWidth="100" Padding="14,6" Margin="0,0,8,0"
+                Click="Annulla_OnClick" IsEnabled="False"
+                ToolTip="Interrompe la compilazione in corso"/>
+        <Button x:Name="BtnCompilaAvvia" Content="Compila e avvia test" MinWidth="150" Padding="14,6" Margin="0,0,8,0"
+                Style="{DynamicResource Theme.AccentButton}"
+                Click="CompilaAvvia_OnClick" IsEnabled="False"
+                ToolTip="Compila il progetto selezionato e lo avvia solo dopo la conferma dell'ambiente di test"/>
+        <Button x:Name="BtnChiudi" Content="Chiudi" MinWidth="100" Padding="14,6"
+                IsCancel="True" Click="Chiudi_OnClick"/>
+      </StackPanel>
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" MinHeight="0"/>
+          <RowDefinition Height="*" MinHeight="120"/>
+        </Grid.RowDefinitions>
+        <Border x:Name="PannelloProgrammi" Grid.Row="0" Style="{DynamicResource Theme.Card}"
+                BorderThickness="1" Padding="4" Margin="0,0,0,8" MaxHeight="220">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Text="Progetto da eseguire" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <ListBox x:Name="LstEseguibili" DisplayMemberPath="Nome"
+                     SelectionChanged="LstEseguibili_OnSelectionChanged"
+                     MouseDoubleClick="LstEseguibili_OnMouseDoubleClick"
+                     BorderThickness="0" Background="Transparent"
+                     Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Padding" Value="4,2"/>
+                  <Setter Property="Margin" Value="0"/>
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </ListBox>
+          </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="4">
+          <TextBox x:Name="TxtLog"
+                   FontFamily="Consolas" FontSize="12pt"
+                   AcceptsReturn="True" IsReadOnly="True"
+                   TextWrapping="Wrap"
+                   VerticalScrollBarVisibility="Auto"
+                   HorizontalScrollBarVisibility="Disabled"
+                   BorderThickness="0" Background="Transparent"
+                   Foreground="{DynamicResource Theme.Foreground}"
+                   VerticalContentAlignment="Top"/>
+        </Border>
+      </Grid>
+    </DockPanel>
+  </Border>
+</Window>

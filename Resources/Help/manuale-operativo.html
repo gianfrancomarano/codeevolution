@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+  <title>CodeMasterAI — Manuale</title>
+  <style>
+    /* Tipografia host; layout/tema dalla shell CHG (hex IE-safe). Fallback tema se shell assente. */
+    html, body { margin:0; padding:0; height:100%; font-family:Segoe UI,sans-serif; font-size:14px; line-height:1.45; }
+    .help-sidebar {
+      background:#1e2430; color:#f5f7fb;
+      word-wrap:break-word; overflow-wrap:break-word;
+    }
+    .help-sidebar a {
+      display:block; color:#f5f7fb; text-decoration:none;
+      padding:8px 10px; border-radius:4px; margin-bottom:4px;
+      word-wrap:break-word; overflow-wrap:break-word;
+    }
+    .help-sidebar a:hover { background:#2a3142; }
+    .help-detail {
+      background:#f7f8fa; color:#1a2030;
+      word-wrap:break-word; overflow-wrap:break-word; min-width:0;
+    }
+    .help-detail h1, .help-detail h2, .help-detail h3,
+    .help-detail p, .help-detail li, .help-detail ol, .help-detail ul,
+    .help-detail .nota, .help-detail .quando {
+      max-width:none; box-sizing:border-box;
+      word-wrap:break-word; overflow-wrap:break-word;
+    }
+    h1 { margin-top:0; font-size:1.45em; }
+    h2 { margin-top:1.6em; font-size:1.15em; border-bottom:1px solid #d8dde6; padding-bottom:4px; }
+    h3 { margin-top:1.1em; font-size:1.02em; }
+    ol, ul { padding-left:1.35em; }
+    code { background:#e8ebf0; padding:1px 4px; border-radius:3px; font-size:0.92em; word-wrap:break-word; overflow-wrap:break-word; }
+    .nota { background:#eef2f8; border-left:3px solid #5a6b8a; padding:10px 12px; margin:12px 0; }
+    .quando { color:#445; font-style:italic; }
+  </style>
+</head>
+<body>
+  <aside class="help-sidebar">
+    <a href="#finalita">Cos’è CodeMasterAI</a>
+    <a href="#primo-avvio">Primo avvio</a>
+    <a href="#modalita">Modalità di lavoro</a>
+    <a href="#stato-comunicazione">Stato comunicazione</a>
+    <a href="#interfaccia">Interfaccia</a>
+    <a href="#preferenze">Preferenze e conferma modifiche</a>
+    <a href="#comandi">Chat e limiti di modalità</a>
+    <a href="#registro">Registro servizio (Vedi Log)</a>
+    <a href="#backup">Backup e Ripristina</a>
+    <a href="#storico">Storico chat e registro</a>
+    <a href="#soluzione">Soluzione e file</a>
+    <a href="#compila">Compila ed esegui</a>
+    <a href="#ricerca">Ricerca (F3–F6)</a>
+    <a href="#chat">Chat e allegati alla domanda</a>
+    <a href="#patch">Modifiche al progetto</a>
+    <a href="#qualita-codice">Qualità del codice proposto</a>
+    <a href="#nuove-ui">Creare finestre e form nuovi</a>
+    <a href="#ai">Impostazioni AI e prompt</a>
+    <a href="#licenza">Licenza e aggiornamenti</a>
+    <a href="#problemi">Problemi frequenti</a>
+  </aside>
+  <main class="help-detail">
+
+    <h1 id="finalita">Cos’è CodeMasterAI</h1>
+    <p>CodeMasterAI è un <strong>assistente sulla solution</strong> (stile Cursor Lite): chat in italiano, con <strong>policy restrittive</strong> che limitano i danni. Riconosce da solo il tipo di progetto e i linguaggi. È pensato per un <strong>tecnico / EDP sviluppatore leggero</strong> (processi e form sì; non un IDE da programmatore full-time). Serve a:</p>
+    <ul>
+      <li><strong>Correggere errori</strong></li>
+      <li><strong>Aggiungere funzionalità</strong>, anche <strong>nuove schermate</strong> coerenti col progetto. Se la domanda progetta o modifica una schermata ERP, CRM o back-office, l’assistente segue una regola interna: modulo complesso in due viste (elenco con DataGrid, poi scheda a griglia di righe e colonne); modulo semplice in una sola vista, dichiarata nella risposta.</li>
+      <li><strong>Analizzare procedure</strong> (a cosa servono, passi, rischi)</li>
+    </ul>
+    <p>Lavora sull’area aperta: gli <strong>allegati della domanda</strong> (chip sopra l’input) dicono dove fare il focus; l’assistente analizza Form e procedure e ti spiega in italiano chiaro (parlato, pochi punti). Puoi aprire i sorgenti con Windows o con l’editor interno. Le modifiche ai file avvengono <strong>solo dopo</strong> una conferma in chat («va bene così» / «ok» / «confermo»; qualsiasi altra frase, incluso «no», non applica).</p>
+
+    <h1 id="primo-avvio">Primo avvio</h1>
+    <p class="quando">Quando: apri l’app dalla cartella portable SoftStore (zip).</p>
+    <ol>
+      <li>Esegui l’applicazione dalla cartella decompressa (niente password all’avvio).</li>
+      <li>La finestra principale si apre anche se non c’è una solution. Il riquadro <strong>Soluzione selezionata</strong> compare solo dopo <strong>Apri Soluzione</strong> o l’apertura di una cartella. La finestra <strong>Produzione e modalità</strong> arriva in quel momento, se per quella solution mancano percorso o modalità: indica il path (Sfoglia… su un file <code>.sln</code>/<code>.slnx</code> o una cartella), scegli Analisi / Manutenzione / Sviluppo e premi <strong>Conferma e continua</strong>.</li>
+      <li>In <strong>Analisi</strong> lavori sulla produzione; in <strong>Manutenzione</strong> / <strong>Sviluppo</strong> l’app prepara la <strong>Cartella di Lavoro</strong> e apre quella copia. I dati di chat/modalità stanno in <code>.cmai</code> sotto la cartella aperta.</li>
+      <li>Se la chat non ha ancora un <strong>Backup</strong>, il pulsante a destra sotto la chat <strong>lampeggia in rosso</strong> (testo bianco): un click crea lo ZIP della soluzione (resta manuale).</li>
+      <li>Scrivi la domanda e premi <strong>Invia</strong>. Le modifiche ai file dipendono dalla modalità (vedi sotto) e richiedono sempre conferma.</li>
+    </ol>
+    <div class="nota">CodeMasterAI è <strong>portable</strong>: i dati restano nella cartella dell’eseguibile (database locale). Le chiavi API restano protette sul PC corrente.</div>
+
+    <h1 id="modalita">Modalità di lavoro</h1>
+    <p class="quando">Si sceglie nella finestra <strong>Produzione e modalità</strong> quando apri una solution o una cartella e mancano percorso o modalità (anche da <strong>Apri soluzione</strong> / <strong>Apri cartella</strong> o Preferenze → Produzione → <strong>Cambia…</strong>). Salvata in <code>.cmai</code>, modificabile in Preferenze, <strong>entro i limiti della licenza</strong>. Decide cosa può fare l’assistente e come ti parla.</p>
+    <ul>
+      <li><strong>Analisi</strong> (Analista) — solo capire la solution. Risposte corte e semplici, senza gergo tecnico. Puoi chiedere <strong>grafici, mappe e diagrammi</strong> (relazioni tra progetti, flussi, architettura). Se chiedi di creare o modificare codice: <em>Impossibile effettuare la richiesta, Utente non abilitato</em>. Non scrive sui file. Domande lunghe/ambigue → Proposta di focus (checkbox + Continua; poi elenco puntato delle scelte).</li>
+      <li><strong>Manutenzione</strong> — solo <strong>correzioni</strong> in file C#, Visual Basic o XAML già esistenti, con conferma. Puoi correggere il corpo di un metodo o il valore di una proprietà XAML. La struttura esistente deve restare invariata. Creare o rimuovere file, tipi, membri, controlli o progetti richiede Sviluppo. Puoi chiedere <strong>grafici, mappe e diagrammi</strong> come in Analisi. Risposte semplici, senza gergo; in chat riferimenti, non il codice. Per creare o ampliare: Preferenze → Sviluppo (se la licenza lo include).</li>
+      <li><strong>Sviluppo</strong> — analizzare, correggere, creare ed eliminare (sempre con conferma in chat). In chat: tono tecnico. Anche in Sviluppo le correzioni sono applicate una per volta, dopo analisi e conferma; il test nell'Area di Lavoro deve essere superato prima di proseguire. Il codice proposto è <strong>semplice e lineare</strong> (facile da seguire), con note brevi sulle parti nuove; evita scorciatoie che nascondono errori e non inventa pezzi di programma assenti dal progetto. Dopo <strong>ok</strong> compare una finestra con l’<strong>elenco file</strong> (Creazione/Modifica) da confermare. Come in Manutenzione, se la patch introduce una regressione di compilazione, CMAI avvia il <strong>ripristino automatico</strong>. Ogni correzione è registrata come transazione Git. Il pulsante <strong>Ripristina questa correzione</strong> annulla insieme tutti i file coinvolti e si ferma se rileva modifiche successive.</li>
+    </ul>
+    <p>I permessi degli strumenti di scrittura sono verificati anche durante l’esecuzione. In modalità Analisi, le richieste di scrittura degli strumenti sono bloccate.</p>
+    <p>Nella barra soluzione compare un <strong>semaforo</strong>: verde = Analisi, giallo = Manutenzione, rosso = Sviluppo.</p>
+    <h3>Area di Lavoro, ambiente di test e produzione</h3>
+    <p><strong>Area di Lavoro e ambienti applicativi sono due separazioni diverse.</strong> In Manutenzione e Sviluppo CMAI crea e usa una copia della solution nell’<strong>Area di Lavoro</strong>, lasciando intatti i file originali conservati nella cartella di Produzione. Questa protezione riguarda i file: da sola non separa i database e non garantisce che un programma avviato dalla copia di lavoro usi dati di test.</p>
+    <p>Configura quindi due ambienti applicativi distinti: <strong>Sviluppo/test</strong>, con configurazioni, credenziali e database di prova; e <strong>Produzione</strong>, con le risorse reali. Durante compilazione, avvio e verifica delle correzioni usa esclusivamente Sviluppo/test. Per ASP.NET Core puoi impostare <code>appsettings.Development.json</code> e il profilo <code>Development</code>; per applicazioni legacy configura il file o il profilo previsto dal progetto. Verifica anche che le impostazioni effettivamente caricate puntino al database di test.</p>
+    <p>Nella finestra <strong>Compila ed esegui test</strong> CMAI blocca l’avvio finché non confermi di aver verificato l’ambiente e il database. La conferma è una responsabilità dell’utente: CMAI non può identificare in modo universale il database scelto da ogni applicazione. Se non puoi verificare la separazione, non avviare il test. La cartella di Produzione e il relativo database non devono essere usati per le prove.</p>
+    <p>Terminati e approvati i test, l’eventuale rilascio in Produzione segue le procedure esplicite di esportazione e distribuzione previste dal progetto e dall’organizzazione. L’Area di Lavoro non è l’ambiente Sviluppo: è la copia isolata dei file sulla quale CMAI prepara le modifiche.</p>
+    <h3>Conferme obbligatorie</h3>
+    <ul>
+      <li><strong>Esporta</strong> verso produzione chiede conferma e di digitare esattamente <strong>ESPORTA</strong>.</li>
+      <li>Eliminare un file/cartella dall’Explorer (solo in Sviluppo) chiede di digitare <strong>ELIMINA</strong>.</li>
+    </ul>
+    <p>La licenza SoftStore abilita le modalità in modo <strong>cumulativo</strong>: un livello superiore include quelli inferiori. In Preferenze e nella scelta iniziale vedi solo le modalità ammesse; le altre restano disattivate.</p>
+    <p>Se chiedi qualcosa oltre il tuo ruolo o oltre la licenza, l’app mostra un messaggio e non scrive sui file.</p>
+    <p>Messaggi brevi senza analisi del codice: inizia l’input con <strong>Risposta breve (senza analisi codice)</strong>.</p>
+    <p>Conferme tipo <strong>ok</strong> / <strong>va bene così</strong> dopo una proposta di modifica non richiedono di riscegliere il comando: poi compare la finestra con l’elenco dei file toccati (azione + percorso).</p>
+    <p><strong>Prompt soluzione</strong> (opzionale): header → <strong>Impostazioni AI</strong> → tab <strong>Prompt soluzione</strong>. Preferenze sul progetto; dopo <strong>Salva</strong> valgono per le nuove domande, sotto regole di prodotto e limiti della modalità (vedi sezione Impostazioni AI).</p>
+
+    <h1 id="stato-comunicazione">Stato comunicazione (Solo lettura / Modifica)</h1>
+    <p class="quando">Sotto la casella di chat, a destra nella barra Invia, c’è la tendina <strong>Stato</strong>. Insieme alla modalità decide se l’app può scrivere sui file. In ogni caso, prima di scrivere serve anche la <strong>conferma in chat</strong> («ok» / «va bene così»).</p>
+    <ul>
+      <li><strong>Analisi</strong> — Stato sempre <strong>Solo lettura</strong> (la tendina non cambia). Nessuna scrittura sui file.</li>
+      <li><strong>Manutenzione</strong> — default <strong>Solo lettura</strong>. Per scrivere: (1) imposta manualmente <strong>Stato → Modifica</strong>, (2) conferma in chat la proposta. Sono <strong>due passaggi</strong>.</li>
+      <li><strong>Sviluppo</strong> — Stato sempre <strong>Modifica</strong>. Resta comunque obbligatoria la conferma in chat prima di scrivere.</li>
+      <li><strong>Solo lettura</strong> — l’app non applica patch né consente rinomina/elimina dall’Explorer; se confermi «ok» in Solo lettura, compare un avviso.</li>
+      <li><strong>Modifica</strong> — abilita l’applicazione delle proposte (dopo conferma) e le azioni di scrittura sull’Explorer.</li>
+    </ul>
+    <ol>
+      <li>Scegli la modalità di lavoro (semaforo in header).</li>
+      <li>In <strong>Manutenzione</strong>, se vuoi scrivere, passa a <strong>Stato → Modifica</strong>.</li>
+      <li>Quando c’è una proposta, conferma con <strong>ok</strong> / <strong>va bene così</strong> (o la finestra elenco file).</li>
+      <li>In Manutenzione puoi tornare a <strong>Solo lettura</strong> dalla tendina quando non vuoi più rischiare scritture.</li>
+    </ol>
+    <div class="nota">La modalità determina quali modifiche sono ammesse. In Manutenzione puoi chiedere «Correggi il metodo esistente, senza creare oggetti». Prima di scrivere, CMAI verifica tutti i file della proposta. Per applicare o ripristinare una correzione serve lo stato <strong>Modifica</strong> e una conferma.</div>
+
+    <h1 id="interfaccia">Interfaccia</h1>
+    <h3>Barra del titolo</h3>
+    <ul>
+      <li>In header compare lo stato del servizio AI: testo <strong>verde</strong> se è disponibile (<em>OnLine : Servizio AI …</em> o <em>… di Prova</em>); testo <strong>arancione</strong> se sei offline (<em>Offline : SOLO LETTURA</em>) — puoi aprire e leggere la soluzione, ma non inviare domande all’AI finché non torni online.</li>
+      <li><strong>Menu</strong> — tendina piatta (gruppi separati da una linea): Apri soluzione/cartella; Importa da produzione / Esporta in produzione / Backup / Ripristina; Compila / Apri in VS; <strong>Attiva Licenza</strong> oppure <strong>Licenza Attivata</strong> (se già attivata), Preferenze, Impostazioni AI, <strong>Storico chat e registro…</strong> (subito sopra Aiuto), Aiuto.</li>
+      <li><strong>Aggiornamenti disponibili</strong> (rosso) — solo se c’è un aggiornamento da installare.</li>
+    </ul>
+    <h3>Barra sotto il titolo</h3>
+    <ul>
+      <li>Percorso della solution di lavoro + <strong>semaforo</strong> modalità.</li>
+      <li><strong>Backup</strong> (a sinistra di Esporta) — ZIP di sicurezza; se manca il Backup di questa chat <strong>lampeggia in rosso</strong>.</li>
+      <li><strong>Esporta</strong> (Manutenzione/Sviluppo) — finestra anteprima (Continua ed esporta / Solo anteprima / Annulla + Backup). Poi digita <strong>ESPORTA</strong>.</li>
+      <li><strong>Ripristina</strong> — elenco ZIP (anche da Menu → Area di lavoro).</li>
+      <li><strong>Importa</strong> / <strong>Esporta</strong> (produzione), Apri, Compila, VS, Preferenze, AI, Licenza, Aiuto: da <strong>Menu</strong> (Esporta anche in barra soluzione).</li>
+    </ul>
+    <h3>Area centrale</h3>
+    <ul>
+      <li><strong>Explorer a sinistra</strong> — file della soluzione. A ogni Invio Roslyn individua i <strong>file necessari</strong> (domanda + allegati + stack) e solo quelli vanno all’AI — non tutta la solution. Per forzare il focus: menu <strong>Allega alla domanda</strong> o trascina sull’input.</li>
+      <li><strong>Composer</strong>: casella <strong>Scrivi la domanda…</strong> (chat libera entro i limiti della modalità; senza allegati la casella usa tutto lo spazio del pannello; con allegati i chip stanno sopra). <strong>Incolla</strong> / <kbd>Ctrl</kbd>+<kbd>V</kbd>: il <strong>testo</strong> va nella casella; <strong>immagini</strong> e <strong>file</strong> dagli appunti diventano allegati. Dal menu contestuale sulla casella puoi anche «Incolla come allegato» (testo salvato come file <code>.txt</code>).</li>
+      <li><strong>Esplora</strong> e <strong>Cronologia</strong> sopra la conversazione; a destra: <strong>Esporta…</strong> · <strong>Stampa…</strong> · <strong>Vedi Log</strong> · <strong>Sessione Attiva</strong> · <strong>Cronologia</strong>; sotto la chat: casella domanda; a sinistra <strong>Invia</strong> · <strong>Conferma</strong> · <strong>Incolla</strong> · <strong>Svuota</strong> · <strong>Annulla</strong> (solo in analisi); a destra tendina <strong>Stato</strong> poi <strong>▲</strong> / <strong>▼</strong>. <strong>Backup</strong> · <strong>Esporta</strong> · <strong>Ripristina</strong> in barra soluzione; altre azioni da <strong>Menu</strong>.</li>
+      <li><strong>Footer</strong>: a sinistra la fase in corso, aggiornata passo-passo sull’elaborazione (es. «Raccolgo i dati…», «Pianificazione…», «Piano pronto…», «Step 2/4: …», «Leggo …», «Ricevo…»). A destra vedi i <strong>secondi</strong> e subito dopo la <strong>barra</strong> (solo «lavoro in corso», non una percentuale reale). Durante le attese lunghe sul modello il testo può ruotare; se superano circa 12 secondi, il tooltip sui secondi ricorda che puoi attendere o premere <strong>Annulla</strong>.</li>
+      <li><strong>Chat durante il lavoro</strong>: mentre CMAI analizza compaiono solo le fasi principali. Quando arriva il primo testo della risposta, gli step preliminari scompaiono e resta il riepilogo delle verifiche svolte; i dettagli delle singole ricerche sono in <strong>Vedi Log</strong>. Le domande tipo «descrivimi / come viene usato…» usano l’indice e una <strong>risposta diretta</strong>. Il tono è italiano chiaro e concreto; cambiano i limiti di Analisi / Manutenzione / Sviluppo. Se compare un timeout, <strong>Conferma</strong> invia un nuovo tentativo con il contesto della chat: non riprende la chiamata scaduta.</li>
+      <li><strong>Conversazione</strong> — chat attuale.</li>
+      <li><strong>Cronologia</strong> (destra) — domande della sessione + <strong>Storico chat</strong>. Sotto: pannello <strong>File elaborati</strong> con i path univoci toccati dall’ultima risposta (si azzera con <strong>Svuota</strong>).</li>
+    </ul>
+
+    <h1 id="preferenze">Preferenze, Sessione attiva e conferma modifiche</h1>
+    <p class="quando">Produzione e modalità si scelgono nella finestra dedicata (gate all’avvio se mancano; anche da Apri soluzione/cartella). Poi Header → <strong>Preferenze</strong> (schede) per cambiare impostazioni o fare <strong>Reset DB e cache</strong>; sopra la chat → <strong>Sessione Attiva</strong> (accanto a Cronologia); in chat → conferma le modifiche secondo la modalità.</p>
+    <ul>
+      <li><strong>Schede Preferenze</strong> — <strong>Produzione</strong> (path produzione + <strong>Cambia…</strong> → wizard, chiude Preferenze; solo Manutenzione/Sviluppo), <strong>Modalità</strong>, <strong>Sorgenti</strong>, <strong>Compilazione</strong> (MSBuild), <strong>Solution</strong> (info <code>.cmai</code> e Reset).</li>
+      <li><strong>Dati per solution</strong> — chat, log, layout, modalità e cache in <code>[cartella solution]\.cmai</code>. Il Reset azzera DB e cache di quella solution (restano istruzioni e PROGETTO.md).</li>
+      <li><strong>Ambiente (sempre)</strong> — CodeMasterAI gestisce soluzioni di sviluppo .NET (C# / VB.NET). Non cambia con la modalità.</li>
+      <li><strong>Modalità di lavoro</strong> — vedi sezione <a href="#modalita">Modalità di lavoro</a>.</li>
+      <li><strong>Regole utente</strong> — Impostazioni AI → Prompt soluzione → Salva.</li>
+      <li>La modalità si applica alle nuove domande dopo <strong>Salva</strong> in Preferenze.</li>
+      <li><strong>App predefinita di Windows</strong> — doppio click / link chat / ricerca aprono il file con l’associazione del sistema.</li>
+      <li><strong>Editor interno</strong> — finestra di lettura/modifica (numeri di riga, evidenziazione). <strong>Salva</strong> o <kbd>Ctrl</kbd>+<kbd>S</kbd> scrive il file e chiude la finestra (la copia ZIP resta solo dal bottone <strong>Backup</strong>). <kbd>Ctrl</kbd>+<kbd>Spazio</kbd> propone il completamento.</li>
+      <li><strong>Compilazione (MSBuild)</strong> — percorso di <code>MSBuild.exe</code> di Visual Studio. Serve per <strong>analizzare la solution in chat</strong> e per <strong>Compila ed esegui</strong>. Preferisci <strong>Community / Professional / Enterprise</strong> (2022 o 18), non Build Tools se sul PC c’è anche VS completo. In Preferenze vedi l’elenco delle versioni rilevate, puoi usare <strong>Sfoglia…</strong> o <strong>Verifica…</strong>. Se manca o non è compatibile, l’app ti avvisa con indicazioni e ti fa scegliere la versione corretta (poi può servire un riavvio).</li>
+      <li><strong>Sessione attiva</strong> — sopra la conversazione, a sinistra di <strong>Cronologia</strong> (insieme a <strong>Vedi Log</strong>). È la memoria breve del lavoro su questa solution. Nella finestra trovi i <strong>campi</strong> Obiettivo, Decisioni, Vincoli, Punti aperti, File in lavoro (dall’alto). L’assistente la aggiorna durante la chat e la legge a ogni domanda. Puoi correggerla, salvarla o azzerarla. Non sostituisce Backup.</li>
+      <li><strong>Dopo una build fallita</strong> — CMAI confronta la compilazione prima e dopo la patch. Se la patch introduce errori, prova a ripristinare i file. Se gli errori erano già presenti, le modifiche possono restare su disco. In <strong>Analisi</strong> i file sorgente restano in sola lettura.</li>
+      <li><strong>Conferma in chat</strong> — sotto la proposta: ✅ <strong>va bene così</strong> / <strong>ok</strong> / <strong>confermo</strong> (applica) e ❌ <strong>no</strong> (non applica). Se manca il <strong>Backup</strong> di questa chat, c’è un <strong>avviso</strong> dedicato (non blocca). In chat compare <strong>Esecuzione</strong> con la <strong>controprova</strong>. Solo l’ultima proposta. La copia ZIP resta dal bottone <strong>Backup</strong>.</li>
+    </ul>
+
+    <h1 id="comandi">Chat e limiti di modalità</h1>
+    <p class="quando">Sotto la conversazione scrivi la <strong>domanda in italiano</strong> (placeholder <strong>Scrivi la domanda…</strong>). Non c’è un catalogo di comandi da memorizzare: i limiti li danno la <strong>modalità</strong> (Analisi / Manutenzione / Sviluppo) e lo <strong>Stato</strong> (Solo lettura / Modifica). Senza allegati la casella occupa tutto lo spazio del pannello; con allegati i chip compaiono sopra e la casella resta sotto.</p>
+    <ol>
+      <li>Apri una solution e scegli la modalità.</li>
+      <li>In <strong>Manutenzione</strong> lo <strong>Stato</strong> parte da <strong>Solo lettura</strong> (passa a Modifica solo se vuoi scrivere). In <strong>Sviluppo</strong> resta <strong>Modifica</strong>.</li>
+      <li>Scrivi la domanda e premi <strong>Invia</strong>. Esempi: «perché il login fallisce?», «correggi il controllo sulla data in FormX», «mostra un grafico della soluzione».</li>
+      <li>Se la richiesta è fuori policy (es. creare file in Manutenzione, scrivere in Analisi), l’app <strong>rifiuta in chiaro</strong> e non scrive sui file.</li>
+      <li><strong>Incolla</strong> / <kbd>Ctrl</kbd>+<kbd>V</kbd>: il <strong>testo</strong> entra nella casella; <strong>immagini</strong> e <strong>file</strong> leggibili dagli appunti diventano <strong>allegati</strong>. Per allegare il testo come file <code>.txt</code> usa il menu contestuale «Incolla come allegato».</li>
+      <li>Dopo una proposta di modifica: conferma con <strong>ok</strong> / <strong>va bene così</strong> e, quando compare, la finestra con l’<strong>elenco file</strong>.</li>
+      <li>Regole di progetto: Impostazioni AI → Prompt soluzione.</li>
+    </ol>
+    <p>In <strong>Manutenzione</strong>: solo correzioni su file esistenti. In <strong>Sviluppo</strong> (se la licenza lo include): anche create ed elimina, sempre con conferma.</p>
+
+    <h1 id="registro">Registro servizio (Vedi Log)</h1>
+    <p class="quando">Quando vuoi capire <strong>cosa sta facendo</strong> CodeMasterAI e il servizio AI dietro la chat (tempi, passi, retry, rifiuti di policy, errori).</p>
+    <ol>
+      <li>Premi <strong>Vedi Log</strong> sopra la conversazione per il diario <strong>attivo</strong> di questa chat (ambiente di debug: inizio/fine turno, pacchetto messaggi con caratteri e stima token, avvio LLM, errori con dove/stack).</li>
+      <li>Il registro è mostrato in una griglia con <strong>ora</strong>, <strong>tipo</strong> e <strong>dettaglio</strong>; righe alternate con colori chiari aiutano a seguire i passaggi. Il testo è a <strong>10 pt</strong>; puoi attivare o disattivare «A capo automatico».</li>
+      <li>Seleziona una o più righe e usa <kbd>Ctrl</kbd>+<kbd>C</kbd> per copiarle; <kbd>Ctrl</kbd>+<kbd>A</kbd> seleziona tutto. <strong>Esporta…</strong> salva il registro completo in Markdown.</li>
+      <li>Per le letture del codice il log indica durata, dimensione restituita e dimensione inviata al modello. Se una lettura fallisce, mostra il file e la causa; i contenuti parziali o ridotti sono segnalati.</li>
+      <li>Utile per individuare <strong>loop</strong>, passi ripetuti inutili, attese lunghe sul modello, incongruenze tra modalità e scrittura file.</li>
+      <li>Il registro non ripete la stessa riga di fila e non elenca ogni pezzetto dello stream (resta il riepilogo «Stream completato» / «Primo token in … s»).</li>
+      <li><strong>Esporta…</strong> salva il testo in Markdown; <strong>Pulisci log</strong> svuota solo il registro attivo (non la chat). Con <strong>Svuota</strong> conversazione il registro attivo viene <strong>conservato nello Storico</strong> insieme alla chat, poi riparte vuoto.</li>
+    </ol>
+    <div class="nota">Il Registro attivo è il diario tecnico dell’operato corrente. Le sessioni passate (chat + registro collegato) stanno in <strong>Menu → Storico chat e registro…</strong>. Non contiene password né chiavi API.</div>
+
+    <h1 id="backup">Backup e Ripristina</h1>
+    <p class="quando">Usa <strong>Backup</strong> / <strong>Ripristina</strong> a destra sotto la casella di chat. Il Backup è <strong>un solo click</strong> che crea lo <strong>ZIP della soluzione</strong> (mai automatico) nella <strong>Cartella di Backup</strong> indicata in Preferenze: è obbligatoria e sta fuori dalla solution. Se questa chat non ha ancora un Backup, il pulsante <strong>lampeggia in rosso</strong> (testo bianco). Dopo il Backup l’alert si ferma e in chat compare un messaggio di avviso «Backup eseguito (n. …)». <strong>Un solo Backup per chat</strong>: per un altro ZIP il bottone chiede di aprire una <strong>nuova chat</strong> (i messaggi vengono copiati). <strong>Ripristina</strong> resta disponibile quando esistono copie ZIP, comprese quelle già presenti in <code>.cmai</code>. Nel footer vedi la barra di avanzamento durante la copia.</p>
+    <p>Per controllare solo il servizio AI (senza analizzare la solution): Impostazioni AI → <strong>Connetti</strong>.</p>
+    <h3>Creare una copia</h3>
+    <ol>
+      <li>Apri una soluzione o una cartella.</li>
+      <li>Se <strong>Backup</strong> lampeggia in rosso, premilo una volta e attendi lo ZIP.</li>
+      <li>Al termine puoi aprire la cartella e copiare lo ZIP su USB o rete.</li>
+    </ol>
+    <ul>
+      <li>Nome: <code>NomeSoluzione_yyyyMMddHHmmss.zip</code>.</li>
+      <li>La chat di quel momento resta collegata (numero progressivo) e persistente nel database della solution.</li>
+      <li>Secondo Backup sulla stessa chat → conferma <strong>Si/No</strong> «Nuova chat?»; con <strong>Si</strong> i messaggi vengono copiati e puoi rifare un click Backup.</li>
+      <li>Elenco in <strong>Ripristina</strong>: dal più recente al più vecchio.</li>
+      <li>Le copie le elimini tu (Storico o a mano). Niente backup automatico all’invio della domanda.</li>
+      <li>Cartella dedicata sotto l’area di lavoro; fuori <code>bin</code>/<code>obj</code>/…; solo sul PC.</li>
+    </ul>
+    <h3>Ripristinare una copia</h3>
+    <ol>
+      <li>Premi <strong>Ripristina</strong> sotto la chat.</li>
+      <li>Scegli lo ZIP (stato a cui tornare).</li>
+      <li>Opzionale: <strong>Consulta Chat</strong> per vedere la chat di quella copia e, sotto, le chat successive (cosa andrebbe perso).</li>
+      <li>Premi <strong>Ripristina questa copia</strong>, conferma, digita <strong>RIPRISTINA</strong>.</li>
+      <li>I file della copia sovrascrivono quelli nell’area di lavoro e la chat collegata diventa <strong>attiva</strong> (la chat attuale viene archiviata). Se serve, Aggiorna / F5.</li>
+    </ol>
+    <div class="nota">Puoi tornare a qualsiasi copia ancora in elenco.</div>
+
+    <h1 id="storico">Storico chat e registro · Svuota</h1>
+    <p class="quando">Ogni volta che chiudi una conversazione con <strong>Svuota</strong>, oppure quando consulti chat e registri passati.</p>
+    <h3>Come funziona una sessione</h3>
+    <ol>
+      <li>Aprendo una soluzione inizia (o riprende) una sessione di chat con data/ora di inizio.</li>
+      <li>Lavori normalmente nella conversazione corrente (il <strong>Vedi Log</strong> registra l’operato di questa chat).</li>
+      <li>Premi <strong>Svuota</strong>: la conversazione e il <strong>registro collegato</strong> vengono <strong>conservati nello Storico</strong> (stessa sessione); a video chat e allegati si svuotano e parte una chat nuova con registro vuoto. Il testo nell’input resta.</li>
+    </ol>
+    <h3>Esporta e stampa</h3>
+    <ul>
+      <li><strong>Conversazione corrente</strong> — sopra la chat: <strong>Esporta…</strong> e <strong>Stampa…</strong> usano lo stesso documento che vedi in chat (tabelle e grafici disegnati inclusi). Esporta salva un HTML. Stampa apre direttamente il dialog stampante di Windows. Per zoom/stampa del solo grafico usa <strong>Anteprima</strong> nella chat.</li>
+      <li><strong>Storico in sola lettura</strong> — dopo <strong>Apri in sola lettura</strong>, stessi pulsanti sul documento già aperto in quella finestra.</li>
+    </ul>
+    <h3>File elaborati (pannello sotto Cronologia)</h3>
+    <p class="quando">Vuoi vedere quali sorgenti della solution ha usato l’assistente nell’ultima risposta.</p>
+    <ol>
+      <li>Con la <strong>Cronologia</strong> aperta a destra (la apri tu col pulsante, non si apre da sola all’invio) compare sotto il pannello <strong>File elaborati</strong>.</li>
+      <li>Compare l’elenco <strong>univoco</strong> dei path (C# / VB.NET e correlati) toccati da ricerca e lettura in quella risposta. Il testo completo resta nella <strong>conversazione</strong>.</li>
+      <li>Con <strong>Svuota</strong> l’elenco si azzera insieme alla chat corrente. Una nuova domanda riparte da lista vuota.</li>
+    </ol>
+    <h3>Come leggere lo Storico</h3>
+    <ol>
+      <li>Apri <strong>Menu → Storico chat e registro…</strong> (voce subito sopra <strong>Aiuto</strong>). Puoi arrivarci anche da <strong>Cronologia → Storico chat</strong> o da <strong>Ripristina</strong>.</li>
+      <li>A sinistra vedi solo le chat <strong>archiviate</strong> (dopo <strong>Svuota</strong>), in ordine di data (più recenti prima): titolo, periodo «dal … al …», e se c’è un registro («Con registro» / «Senza registro»). La chat ancora aperta nella finestra principale <strong>non</strong> compare qui.</li>
+      <li>Se non hai ancora fatto Svuota, compare il messaggio «Nessuna chat conservata…».</li>
+      <li>A destra: schede <strong>Conversazione</strong> e <strong>Registro</strong> della sessione selezionata. La <strong>Conversazione</strong> si vede <strong>formattata come nella chat principale</strong> (stesso aspetto bolle / titoli). <strong>Apri in sola lettura</strong> apre la stessa chat a tutta finestra (esporta/stampa); <strong>Esporta registro…</strong> (solo se c’è un registro) salva il diario in Markdown.</li>
+    </ol>
+    <h3>Come eliminare dallo Storico</h3>
+    <ol>
+      <li><strong>Elimina selezionata</strong> — toglie la sessione (chat + registro collegato) e le copie ZIP dello <em>stesso giorno</em>.</li>
+      <li><strong>Elimina precedenti a…</strong> — scegli una data; vengono eliminate le sessioni (con i rispettivi registri) e gli ZIP con data <em>precedente</em> a quella scelta.</li>
+      <li>In entrambi i casi compare un riepilogo (quante sessioni e quanti ZIP) e serve conferma esplicita. L’operazione non si può annullare.</li>
+    </ol>
+    <div class="nota">Non esiste «riapri questa chat nella conversazione corrente»: lo Storico serve a consultare ed eliminare. Per continuare un argomento, parti da una nuova chat e (se serve) allega di nuovo i file alla nuova domanda. Le copie ZIP non vengono più cancellate in automatico dall’app.</div>
+
+    <h1 id="soluzione">Soluzione e file</h1>
+    <ol>
+      <li>Usa <strong>Apri soluzione</strong> o <strong>Apri cartella</strong>: si apre <strong>Produzione e modalità</strong>; conferma path e ruolo, poi l’app apre produzione o area di lavoro.</li>
+      <li>In <strong>Preferenze</strong> la <strong>Cartella di Lavoro Temporanea</strong> è opzionale e la scegli tu: l’app non ne propone una. Se è valorizzata, in <strong>Manutenzione</strong> / <strong>Sviluppo</strong> l’apertura e <strong>Importa</strong> copiano la produzione in una sottocartella di quel percorso; <strong>Esporta</strong> riporta le modifiche in produzione. Git è obbligatorio per la copia: l’app prepara un repository locale e il branch <strong>cmai/area-lavoro</strong>, senza cambiare il repository di produzione. Se la preferenza è vuota, lavori direttamente sulla cartella di produzione.</li>
+      <li>La tree non si aggiorna da sola: dopo modifiche esterne o un ripristino usa <strong>Aggiorna</strong> o <kbd>F5</kbd>.</li>
+    </ol>
+    <h3>Explorer — azioni utili</h3>
+    <ul>
+      <li><strong>Doppio click</strong> su un file → apre l’<strong>Anteprima</strong> (sola lettura, sfondo bianco, numeri di riga ed evidenziazione).</li>
+      <li><strong>Selezione multipla</strong>: <kbd>Ctrl</kbd>/<kbd>Shift</kbd>+click.</li>
+      <li><strong>Allega alla domanda</strong> (menu o <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>).</li>
+      <li><strong>Escludi</strong> / <strong>Mostra esclusi</strong> / <strong>Gestisci esclusi</strong>.</li>
+      <li>Menu tree <strong>Anteprima</strong> fa la stessa cosa del doppio click. <strong>Apri in Visual Studio</strong> resta esplicito (se Visual Studio è in esecuzione). Per aprire con l’app Windows o l’editor interno usa Preferenze / altre voci di menu, non il doppio click.</li>
+    </ul>
+    <div class="nota"><strong>Periodo di prova (30 giorni):</strong> una macchina SoftStore; in prova solo Analisi (niente modifiche ai sorgenti). Al termine, senza licenza attivata l’app è bloccata (solo Attiva licenza). Con licenza valgono i livelli cumulativi (Analisi / + Manutenzione / Tutto compreso).</div>
+
+    <div class="nota"><strong>Collaudo tecnico di CMAI:</strong> il progetto interno <code>Cmai.ScenarioTests</code> offre prove guidate per i profili Manutenzione e Sviluppo su fixture C# e VB.NET. Usa una copia sotto <code>artifacts</code>, registra la conversazione simulata in <code>chat.html</code> e i dettagli in <code>test.log</code>, e può compilare/avviare il progetto di prova come controprova. La solution attiva non è usata per le modifiche degli scenari; l’AI deve essere configurata nelle Impostazioni AI. Il profilo Analisi sarà aggiunto in una fase successiva.</div>
+
+    <h1 id="compila">Compila ed esegui</h1>
+    <p class="quando">Vuoi compilare e avviare <strong>un solo progetto</strong> della solution (programma desktop o applicazione web), senza aprire Visual Studio.</p>
+    <ol>
+      <li>Apri una <strong>soluzione</strong> (file <code>.sln</code>) con <strong>Apri soluzione</strong>.</li>
+      <li>Premi <strong>Compila ed esegui</strong> dal menu o dalla barra (a destra di <strong>Apri in VS</strong>). Prima dell'avvio seleziona la casella che conferma l'uso dell'ambiente e del database di test.</li>
+      <li>Nella finestra vedi l’elenco dei progetti <strong>avviabili</strong> (Desktop o Web). Le librerie non compaiono.</li>
+      <li>Se ce n’è più di uno, <strong>seleziona</strong> quello che vuoi. Con un solo progetto è già selezionato.</li>
+      <li>Premi <strong>Compila e avvia</strong> (oppure doppio click sulla voce). Viene compilato <em>solo</em> quel progetto (con le sue dipendenze).</li>
+      <li><strong>Desktop</strong>: parte il programma compilato.</li>
+      <li><strong>Web</strong>: parte il sito in locale e si apre il browser su localhost (come in Visual Studio). Per le web classiche serve IIS Express sul PC.</li>
+    </ol>
+    <p>Durante la compilazione puoi premere <strong>Annulla</strong>.</p>
+    <div class="nota">Serve <strong>MSBuild</strong> di Visual Studio (meglio Community/Professional/Enterprise). CodeMasterAI lo rileva automaticamente quando carica la solution; durante la compilazione usa il progetto attivo e rispetta l’eventuale <code>global.json</code> per scegliere l’SDK richiesto. Se MSBuild manca, installa Visual Studio con il carico di lavoro .NET desktop.</div>
+
+    <h1 id="ricerca">Ricerca (F3–F6)</h1>
+    <p class="quando">In <strong>Esplora soluzione</strong>: pulsanti <strong>Ricerca (F3)</strong> e <strong>Contenuto (F6)</strong> (a sinistra di Ricerca). Le scorciatoie restano valide.</p>
+    <ul>
+      <li><strong>Ricerca (F3)</strong> — cerca file per nome; a fine ricerca la barra di stato dice «Ricerca conclusa» (con quanti file) e spegne l’attesa; il primo risultato è selezionato nella tree.</li>
+      <li><strong>Contenuto (F6)</strong> — cerca nel contenuto; apre l’elenco e poi la riga secondo Preferenze. Anche qui lo stato passa a «Ricerca conclusa» e la progress bar si ferma.</li>
+      <li><strong>F4</strong> — risultato successivo (status: «Trovato N/M … · F4 = successivo»).</li>
+      <li><strong>Aggiorna / F5</strong> — rilegge la tree.</li>
+      <li><strong>Ctrl+Shift+A</strong> — allega la selezione tree alla domanda in corso.</li>
+    </ul>
+    <div class="nota"><kbd>Ctrl</kbd>+<kbd>F</kbd> non avvia la ricerca file di CodeMasterAI (usa F3/F6). Se compare una barra «Trova» nella chat, chiudila con <kbd>Esc</kbd>.</div>
+
+    <h1 id="chat">Chat e allegati alla domanda</h1>
+    <p class="quando">Scegli un <strong>Comando</strong> e completa la <strong>Richiesta</strong>: l’assistente risponde in modo mirato. Su domande articolate in <strong>Analisi</strong> vedi prima lo <strong>scorporo</strong> (elenco numerato delle sotto-domande) e poi le risposte una per una. Nelle analisi/relazioni esplicite usa uno schema chiaro a punti; sulle domande corte resta breve. Prima di scrivere sui file chiede sempre conferma.</p>
+    <ul>
+      <li><strong>Allegati della domanda</strong> (chip sopra l’input): <em>sorgenti</em>, <em>cartelle</em> e/o <em>progetti</em> collegati a <em>quel</em> invio — sono il <strong>soggetto prioritario</strong> di quella domanda. Senza allegati, l’analisi usa il perimetro aperto. La <strong>Proposta di focus</strong> compare solo se la domanda è ambigua o multi-tema: spunta le aree e premi <strong>Continua</strong> o <strong>Tutti</strong>; in Sviluppo le aree scelte vengono elaborate in un unico batch con una conferma di scrittura.</li>
+      <li><kbd>Ctrl</kbd>+<kbd>V</kbd> e <strong>Incolla</strong>: il testo dagli appunti va nella casella; immagini e file leggibili diventano <strong>allegati</strong>. Menu contestuale «Incolla come allegato» salva il testo come file <code>.txt</code> allegato. I file della solution si allegano anche con tree / drag / <code>@Nome</code>.</li>
+    </ul>
+    <h3>Come allegare file alla domanda</h3>
+    <ul>
+      <li>Trascina dalla tree sulla zona input della chat (file o cartella della soluzione).</li>
+      <li>Menu tree / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> (anche su una cartella).</li>
+      <li><code>@NomeFile.cs</code> nella domanda.</li>
+      <li>Per dare focus a un invio: usa gli <strong>allegati della domanda</strong> (chip sopra l’input). L’assistente cerca e legge da solo i file nella solution: non compare più un elenco «File suggeriti» sotto la risposta.</li>
+      <li>Per togliere un allegato prima dell’invio: pulsante × sul chip sopra l’input.</li>
+    </ul>
+    <div class="nota">Gli allegati della domanda sono il <strong>soggetto del turno</strong> (come in VS Code): l’analisi parte da quei file e l’assistente deve <strong>spiegarli subito</strong> (a cosa servono, come sono organizzati, verdetto), senza fermarsi a chiedere altri file. Con allegati sulla domanda l’app <strong>non esplora tutta la solution</strong>: resta nella cartella del file scelto (e nelle sue sotto-cartelle). Senza allegati può usare l’intera solution e fare più passi se serve. In modalità <strong>Sviluppo</strong> vedi i chip sul messaggio, i path che sta leggendo, un <strong>Piano</strong> per file e le proposte con blocco giallo paglierino (<strong>Cerca</strong>) / verde paglierino (<strong>Sostituisci</strong>); il codice citato in chat ha sfondo giallo chiaro paglierino. Per non usarli: togli i chip dall’input prima di Invio.</div>
+    <p><kbd>Invio</kbd> = invia, <kbd>Shift</kbd>+<kbd>Invio</kbd> = nuova riga. Digitando nell’input compaiono suggerimenti dalle <strong>domande già fatte</strong>. Serve <strong>WebView2</strong>. La chat è formattata (bolle utente/assistente) e usa l’agente collegato in <strong>Impostazioni AI</strong>.</p>
+    <p>Ogni invio manda la domanda (e una parte della cronologia) al servizio AI. La risposta compare in streaming, man mano che l’endpoint invia i frammenti; durante le ricerche sul codice, gli strumenti continuano a operare e i loro dettagli restano nel log. I risultati di lettura troppo grandi sono ridotti con un avviso: l’assistente deve richiedere gli intervalli pertinenti prima di dichiarare completa l’analisi.</p>
+    <h3>Mappa / grafico in chat</h3>
+    <p class="quando">Quando chiedi un grafico / mappa / schema, o quando la risposta spiega come funziona qualcosa, l’assistente disegna un flowchart <strong>nella chat</strong>: il <strong>flusso di esecuzione a runtime</strong> (es. avvio App → finestra principale → eventi), non l’albero dei file della solution. L’elenco file/cartelle, se serve, sta sotto in tabella. Solo i <strong>flowchart</strong> (TB/LR) vengono disegnati; altri tipi restano come testo con un messaggio di spiegazione.</p>
+    <ol>
+      <li>Se c’è un flowchart valido, in chat compare lo <strong>stesso grafico</strong> dell’Anteprima (layout intero; scorri nel riquadro se è grande). <strong>Anteprima</strong> apre zoom, spostamento e stampa.</li>
+      <li>Il testo della mappa resta sotto <strong>Sorgente mappa</strong> (compresso).</li>
+      <li><strong>Anteprima</strong> apre una finestra: il grafo resta <strong>centrato</strong> e si <strong>ridimensiona</strong> con la finestra; zoom, spostamento e stampa.</li>
+      <li>Se il diagramma non è un flowchart valido, in chat resta il testo e compare il motivo; in Anteprima lo stesso messaggio.</li>
+      <li>Nella anteprima: <strong>trascina</strong> per spostare, <strong>rotella</strong> per zoom; oppure <strong>Zoom −</strong> / <strong>Zoom +</strong> / <strong>Adatta</strong>.</li>
+      <li><strong>Stampa…</strong> nella anteprima stampa solo il grafico (non tutta la chat).</li>
+    </ol>
+    <p><strong>Svuota</strong> chiude e archivia la chat (vedi <a href="#storico">Storico</a>); non cancella i file sul disco.</p>
+
+    <h1 id="patch">Modifiche al progetto</h1>
+    <p>La riga <strong>Conferma</strong> nel registro della chat appare in grassetto, senza riquadro bordato.</p>
+    <h2>Aggiungere un progetto</h2>
+    <p>In <strong>Sviluppo</strong>, dal Menu o dall’Explorer puoi usare <strong>Apri con Visual Studio</strong> e <strong>Aggiungi progetto</strong>. Per creare un progetto, apri una soluzione <code>.sln</code> o <code>.slnx</code> e passa allo stato <strong>Modifica</strong>.</p>
+    <ul>
+      <li>Seleziona il progetto di riferimento nell’Explorer. Quando ci sono più riferimenti disponibili e nessuno è selezionato, CMAI chiede quale seguire.</li>
+      <li>Da un progetto WPF o Windows Forms scegli <strong>Progetto Console</strong> oppure <strong>Progetto Eseguibile</strong>. Da un progetto ASP.NET Core CMAI riconosce la famiglia web dal progetto di riferimento. In entrambi i casi indica il nome e premi <strong>Crea</strong>.</li>
+      <li>Per una libreria usa la chat, per esempio <code>/libreria Servizi.Comuni</code> oppure <strong>Crea una libreria Servizi.Comuni</strong>. Conferma il nome nella finestra che si apre.</li>
+      <li>CMAI usa l’SDK della soluzione, registra il progetto e lo seleziona nell’Explorer. La generazione automatica richiede un progetto di riferimento .NET SDK con framework esplicito. Per progetti .NET Framework legacy usa Visual Studio, poi premi <kbd>F5</kbd> in CMAI.</li>
+    </ul>
+    <p>In <strong>Preferenze → Comandi progetto</strong> trovi <strong>Apri JSON</strong> e <strong>Verifica JSON</strong>. CMAI genera <code>.cmai-host/comandi-progetto.json</code> accanto all’eseguibile e lo rilegge per ogni comando. Puoi modificare eseguibili, argomenti, modelli dell’SDK, variabili d’ambiente rimosse e tempo massimo. Lascia vuoto <code>VisualStudio</code> per usare <code>vswhere</code> oppure indica il percorso di <code>devenv.exe</code>. Conserva i segnaposto tra parentesi graffe necessari al comando, ad esempio <code>{output}</code>, <code>{soluzione}</code> e <code>{progetto}</code>.</p>
+    <p class="quando">Quando la risposta propone modifiche ai file — e la modalità lo consente (Manutenzione o Sviluppo) <strong>e</strong> lo <a href="#stato-comunicazione">Stato</a> è <strong>Modifica</strong>. In <strong>Analisi</strong> o con Stato <strong>Solo lettura</strong> l’app spiega ma non scrive. Con <strong>allegati sulla domanda</strong> l’assistente parte da quelli; senza allegati cammina i progetti della solution.</p>
+    <ol>
+      <li>Imposta <strong>Stato → Modifica</strong> (solo Manutenzione/Sviluppo). Se <strong>Backup</strong> lampeggia in rosso (manca il Backup di questa chat) creane uno con un click prima di modifiche importanti.</li>
+      <li><strong>Manutenzione</strong>: in chat vedi un elenco puntato dei file coinvolti (senza codice grezzo); alla conferma compare una finestra con l’elenco file da toccare.</li>
+      <li><strong>Sviluppo</strong>: in chat i file proposti compaiono come elenco; sotto le sezioni <strong>Cerca</strong> e <strong>Sostituisci</strong> (niente marche tecniche). In coda, se servono: avviso <strong>Backup</strong> (se manca) e riquadro di conferma. Un solo ✅ <strong>va bene così</strong> / <strong>ok</strong> / <strong>confermo</strong> / <strong>procedi</strong> scrive subito sul disco (❌ <strong>no</strong> = non applica).</li>
+      <li>Se l’errore dipende da qualcosa <strong>fuori dal progetto</strong> (database assente, login fallito, permessi, server non raggiungibile), l’assistente lo dichiara e spiega <strong>come risolverlo</strong> con passi operativi; non propone modifiche al codice come soluzione principale.</li>
+      <li>In correzione e creazione: niente “toppe” che fanno sparire il sintomo senza sistemare la causa; se serve un intervento più ampio a monte, l’assistente lo dice e chiede come procedere prima di scrivere.</li>
+      <li>Se invece l’errore è un <strong>contratto dati</strong> (es. testo troppo lungo per una colonna), propone la correzione sui file del progetto e, se serve, una nota separata per il database.</li>
+      <li>Creare file nuovi o eliminare file interi: solo in modalità <strong>Sviluppo</strong>.</li>
+      <li>Dopo aver applicato la correzione, usa <strong>Compila ed esegui test</strong> e ripeti l’operazione che aveva causato il problema. Se la prova riesce, conferma il test. Se fallisce, usa <strong>Ripristina questa correzione</strong> per annullare insieme i file della patch.</li>
+      <li>CMAI conserva i byte iniziali e attesi in <code>.cmai/patch-transactions</code>. Se l’app si chiude durante un’operazione, riapri la soluzione. Le correzioni recuperate dal disco compaiono ciascuna nella propria scheda <strong>Correzione precedente in sospeso</strong>, con i file coinvolti e l’azione <strong>Ripristina questa correzione</strong>. CMAI blocca il ripristino se un file differisce sia dalla copia iniziale sia da quella attesa. In tal caso le copie restano disponibili nella cartella della transazione.</li>
+      <li>L’app verifica sintassi e, se possibile, la build; se qualcosa non torna puoi usare <strong>Riproponi correzione</strong>.</li>
+      <li>Se alla conferma il pezzo da sostituire <strong>non coincide</strong> con il file su disco: in chat (senza dialogo bloccante) ti chiede di aggiungere quel file agli <strong>allegati della domanda</strong>, poi rispondi <strong>continua</strong> — l’app lo rilegge, ripropone la modifica e, dopo nuova conferma, la applica.</li>
+      <li>Dopo la scrittura, se la <strong>verifica</strong> (sintassi/build) fallisce: compare in chat un riquadro <strong>arancione pastello</strong> con il bottone <strong>Proponi</strong>. Un click (o <strong>ok</strong>) genera subito la diff correttiva; poi confermi una sola volta prima di riscrivere sul disco.</li>
+      <li>Se servono <strong>file nuovi</strong>: l’assistente li propone già completi insieme alle modifiche sui file esistenti; con un solo <strong>ok</strong> l’app scrive tutto in un’unica operazione (niente conferma nomi o scheletro a parte).</li>
+      <li>Nella <strong>Proposta di focus</strong> puoi usare il bottone <strong>Tutti</strong> (o scrivere <code>tutte</code>) per selezionare tutte le aree e proseguire.</li>
+    </ol>
+    <div class="nota">Prima lo Stato deve essere <strong>Modifica</strong>; poi la conferma (chat o finestra) è la porta verso la scrittura. La modalità di lavoro resta il paletto anti-danni. Per debug in Manutenzione usa i comandi <strong>Trova errori</strong> / <strong>Correggi (proposta)</strong>.</div>
+
+    <h1 id="qualita-codice">Qualità del codice proposto</h1>
+    <p class="quando">Quando l’assistente propone correzioni o pezzi nuovi (Manutenzione / Sviluppo) e vuoi capire <strong>cosa aspettarti</strong> prima di dare l’ok, e come controllare se la proposta è affidabile.</p>
+
+    <h3>A cosa serve questa regola</h3>
+    <p>CodeMasterAI non deve “far sparire” un errore con una scorciatoia. Deve proporre codice <strong>chiaro, lineare e facile da seguire</strong>, allineato a come è già scritto il tuo progetto, così puoi revisionarlo anche se non programmi tutti i giorni.</p>
+
+    <h3>Cosa ottieni di solito</h3>
+    <ul>
+      <li><strong>Codice semplice da leggere</strong> — passi in sequenza, nomi già usati nel progetto, niente “trucchi” inutili.</li>
+      <li><strong>Note brevi sulle parti nuove</strong> — su classi o funzioni create o riscritte per intero trovi una spiegazione corta (a cosa serve, cosa riceve, cosa produce). Su una correzione di poche righe non serve un romanzo.</li>
+      <li><strong>Correzione della causa</strong> — se qualcosa si rompe perché un flusso è sbagliato (ordine delle operazioni, file chiuso troppo presto, stato incoerente), la proposta sistema quel flusso, non aggiunge solo un salto che ignora l’errore.</li>
+      <li><strong>Trasparenza</strong> — se un pezzo non è verificato nei sorgenti, l’assistente lo segnala come ipotesi; se serve un intervento più ampio a monte, te lo dice e chiede come procedere invece di inventare una toppa.</li>
+    </ul>
+
+    <h3>Cosa non deve fare (segnali di allarme)</h3>
+    <ul>
+      <li>Far sparire un messaggio di errore “saltando” il pezzo incriminato senza spiegare perché si arrivava lì.</li>
+      <li>Inventare valori o comportamenti di ripiego non concordati solo per far tornare i conti.</li>
+      <li>Creare routine dal nome vago («sistema tutto», «gestisci caso») che fanno troppe cose diverse.</li>
+      <li>Cambiare nomi, cartelle o flussi del dominio senza che tu l’abbia chiesto.</li>
+      <li>Presentare come certo un metodo o una funzione che non risulta nel progetto.</li>
+    </ul>
+
+    <h3>Come usarlo nel lavoro quotidiano</h3>
+    <ol>
+      <li>Imposta modalità <strong>Manutenzione</strong> (solo fix) o <strong>Sviluppo</strong> (anche create) e Stato <strong>Modifica</strong>.</li>
+      <li>Fai un <strong>Backup</strong> della chat se il bottone lampeggia in rosso.</li>
+      <li>Descrivi il problema in italiano concreto (cosa vedi a schermo, quando succede). In Sviluppo puoi allegare i file coinvolti.</li>
+      <li>Leggi il <strong>piano breve</strong> e l’elenco file: verifica che tocchi solo ciò che serve.</li>
+      <li>In Sviluppo, nella proposta, controlla le sezioni <strong>Cerca</strong> / <strong>Sostituisci</strong>: il pezzo nuovo deve restare leggibile e coerente col resto.</li>
+      <li>Se l’assistente chiede una scelta (es. «sistemo solo questo punto» oppure «serve un intervento più ampio»), rispondi prima di dare l’ok alla scrittura.</li>
+      <li>Conferma con <strong>ok</strong> / <strong>va bene così</strong> solo quando la proposta ti convince; poi usa <strong>Compila</strong> (e se serve Esegui) per verificare.</li>
+      <li>Se dopo la scrittura la verifica fallisce: usa <strong>Proponi</strong> / <strong>Ripristina</strong> come nelle sezioni Modifiche e Problemi frequenti — non accettare una seconda proposta “cieca” senza rileggerla.</li>
+    </ol>
+
+    <h3>Flusso tipico: errore in uso</h3>
+    <ol>
+      <li>Apri la solution in <strong>Manutenzione</strong> o <strong>Sviluppo</strong>.</li>
+      <li>Scrivi ad esempio: «Quando premo Salva due volte di fila compare un errore e i dati si sovrascrivono» (oppure incolla lo stacktrace).</li>
+      <li>Aspetta il ciclo dell’assistente: <strong>analizza</strong> i file → elenca i problemi per gravità (e distingue i fatti dalle ipotesi) con l’effetto su chi usa il programma → <strong>propone</strong> la correzione → tu confermi → l’app scrive e puoi <strong>compilare</strong> per verificare.</li>
+      <li>Se hai incollato uno <strong>stacktrace</strong> di un Form Windows: legge il Designer <strong>per intero</strong>, localizza le righe citate (es. nomi chiave delle immagini), propone una correzione <strong>su quelle righe</strong> (non solo commenti inutili), poi attendi la conferma. Se dopo l’ok la build segnala solo pacchetti NuGet mancanti, le modifiche restano: non è un errore della correzione.</li>
+      <li>Nella risposta trovi anche un breve riepilogo dei file toccati e cosa controllare a mano (ricompila, ripeti l’azione, verifica le icone).</li>
+      <li>Se la causa è fuori dal progetto (rete, database spento, login), segui i passi operativi; non cercare una patch di codice come unica risposta.</li>
+      <li>Se la causa è nel progetto: conferma, poi Compila.</li>
+    </ol>
+
+    <h3>Flusso tipico: nuova schermata o pezzo nuovo</h3>
+    <ol>
+      <li>Passa a <strong>Sviluppo</strong> (se la licenza lo include).</li>
+      <li>Indica cosa serve in linguaggio operativo («aggiungi una finestra elenco clienti con ricerca»).</li>
+      <li>Opzionale: in Impostazioni AI → <strong>Prompt soluzione</strong> indica cartelle e convenzioni del tuo progetto.</li>
+      <li>Controlla che i file nuovi abbiano note brevi e lo stesso “stile” delle maschere già presenti.</li>
+      <li>Un solo <strong>ok</strong> scrive create + modifiche insieme; poi Compila.</li>
+    </ol>
+
+    <div class="nota">Queste regole di qualità sono <strong>fisse di prodotto</strong>: non le disattivi dal Prompt soluzione. Nel Prompt soluzione puoi solo aggiungere preferenze del tuo progetto (cartelle, nomi, dominio), senza contraddire conferma, limiti di modalità o questo stile di codice.</div>
+
+    <h1 id="nuove-ui">Creare finestre e form nuovi</h1>
+    <p class="quando">Quando chiedi di aggiungere una maschera di avvio, una finestra o un form che ancora non esiste (serve modalità <strong>Sviluppo</strong>).</p>
+    <ol>
+      <li>Apri la solution (o allega il progetto/file giusto alla domanda).</li>
+      <li><strong>Opzionale ma utile</strong>: in Impostazioni AI → istruzioni della soluzione, indica cartelle (es. <code>Pages/</code>), suffissi nomi, Theme sì/no. L’assistente le rispetta nelle proposte.</li>
+      <li>In chat spiega cosa serve, es. «crea una finestra rubrica» o «aggiungi login». Se la MainWindow c’è già (anche vuota), dì subito se vuoi <strong>riempirla</strong> oppure <strong>crearne un’altra</strong> con nome diverso.</li>
+      <li>L’assistente riconosce da solo stack e linguaggio (WPF/WinForms, C#/VB, …) e prende a modello le finestre già presenti (stessa cartella e stile), senza inventare tecnologie diverse.</li>
+      <li>Se la maschera di avvio <strong>c’è già</strong>, <strong>avvisa prima</strong>: elenca cosa ha trovato, i rischi (due avvii) e chiede: modificare l’esistente, altro nome, oppure annullare. Non crea un secondo MainWindow/Form1 e non sovrascrive in silenzio.</li>
+      <li>Se non c’è conflitto: in una sola risposta vedi piano breve + codice completo dei nuovi file + eventuali modifiche agli esistenti; conferma con «va bene così» / «ok» / «confermo» e l’app scrive tutto insieme.</li>
+      <li>Dopo la creazione puoi compilare dalla barra Compila per verificare.</li>
+    </ol>
+    <div class="nota">L’app rifiuta in automatico: (1) ricreare un file già presente, (2) un’altra MainWindow/Form1 se l’avvio c’è già, (3) Form/Designer su solo WPF o file .xaml su solo WinForms, (4) sostituire quasi tutta una maschera di avvio in un colpo solo. Quando il progetto contiene già finestre o form, usa quelli come riferimento per lo stile.</div>
+
+    <h1 id="ai">Impostazioni AI e prompt soluzione</h1>
+    <p class="quando">Header → <strong>Impostazioni AI</strong>. L’assistente adatta analisi, debug, creazione e ottimizzazione al linguaggio e allo stack del progetto aperto.</p>
+    <ol>
+      <li>Configurazione Online: <strong>Servizio</strong> e <strong>URL</strong> sulla stessa riga; sotto <strong>Chiave API</strong> e <strong>Connetti</strong>; poi <strong>Nome modello</strong> e <strong>Parametri</strong> (timeout); infine <strong>Intestazioni aggiuntive</strong>.</li>
+      <li>Regola MaxTokens, temperature e timeout se il modello lo consente, poi Salva. Una chiave lasciata vuota non cancella quella già memorizzata.</li>
+      <li><strong>Connetti</strong> — prova URL (e chiave se richiesta) e scarica l’elenco modelli dal servizio. Poi scegli o digita il Nome modello e Salva.</li>
+    </ol>
+    <div class="nota">Se in Impostazioni AI hai una configurazione completa (URL e modello), CodeMasterAI usa <strong>sempre quella</strong>. Le credenziali di prova SoftStore servono solo quando non c’è ancora una config AI sull’app.</div>
+    <h3>Valori consigliati (analisi lunghe)</h3>
+    <ul>
+      <li><strong>MaxTokens</strong> alto (es. 8192 o più, se il provider lo permette) — risposte complete con spiegazioni e diagrammi.</li>
+      <li><strong>Temperature</strong> bassa (es. 0,1) — risposte più stabili e meno creative sul codice.</li>
+      <li><strong>Timeout</strong> generoso (es. 180 secondi) — le analisi su più file possono richiedere tempo.</li>
+    </ul>
+    <div class="nota">Questi valori li imposti tu in Preferenze / Impostazioni AI: non sono forzati dall’app. Se hai già una configurazione che ti funziona, puoi lasciarla.</div>
+    <h3>Assistente (stato attuale)</h3>
+    <p class="quando">L’agente usa Microsoft Agent Framework collegato al servizio configurato in Impostazioni AI. Il motore ChatLayerAI condivide con MGContextAI la panoramica della solution e la regola di approvazione. Le risposte partono da cosa succede e da cosa significa per chi usa il programma, in italiano semplice. Scrivi «analizza questa soluzione» per ottenere scopo, progetti, flussi e dipendenze. In CodeMasterAI approvi dal pulsante <strong>Conferma</strong>. Il motore dedica al massimo tre passaggi alle chiamate agli strumenti e poi chiede una risposta con le evidenze raccolte. Se il servizio inserisce una chiamata a uno strumento nella risposta finale, il motore riprova usando i risultati già raccolti.</p>
+    <div class="nota">Configura Provider, URL, modello e chiave, poi Salva. Continua riprende il filo in chat; non applica patch automatiche.</div>
+    <h3>Come si combinano le altre istruzioni</h3>
+    <p class="quando">Anche senza agente attivo restano limiti e note di progetto:</p>
+    <ol>
+      <li><strong>Modalità di lavoro</strong> — Analisi / Manutenzione / Sviluppo in Preferenze: limita cosa puoi fare in UI (es. niente create in Manutenzione).</li>
+      <li><strong>Prompt soluzione</strong> — Impostazioni AI → tab Prompt soluzione: note sul <em>tuo</em> progetto (dominio, cartelle, naming). Dopo Salva restano salvate per quando l’agente tornerà attivo. Se una regola viola i limiti di modalità, l’app la blocca e te lo segnala. Non sostituiscono un system prompt (al momento assente).</li>
+    </ol>
+    <h3>Due concetti sul collegamento</h3>
+    <ul>
+      <li><strong>Servizio AI</strong> — Provider, URL, modello, chiave, MaxTokens (come collegarti al modello).</li>
+      <li><strong>Prompt soluzione</strong> — le preferenze locali sul progetto (punto 2 sopra).</li>
+    </ul>
+    <p>Quando l’agente tornerà attivo: domanda → piano breve + proposte → conferma in chat → scrittura su disco. Le modifiche ai sorgenti solo dopo conferma esplicita.</p>
+    <ol>
+      <li>Apri la soluzione, poi Impostazioni AI → tab istruzioni.</li>
+      <li><strong>Mostra esempio</strong>: Copia o Usa nel campo, adatta (cartelle, nomi, Theme) e Salva.</li>
+    </ol>
+    <div class="nota">Non mettere password o chiavi nelle istruzioni. Per i sorgenti usa gli allegati della domanda.</div>
+    <p>Nella combo Impostazioni AI: in <strong>rete locale</strong> scegli <strong>Ollama</strong> oppure <strong>OmniRouter</strong> (servizi separati; URL modificabile, chiave non obbligatoria). In <strong>cloud</strong>: DeepSeek, OpenAI, Gemini, Anthropic, Mistral, Groq, OpenRouter (cloud), xAI, Azure. Oppure <strong>Altro OpenAI-compat</strong> con URL libero. OpenRouter (cloud) non è OmniRouter (locale).</p>
+    <p>In modalità <strong>Sviluppo</strong> l’assistente risponde alla domanda esatta: niente riduzioni a priori (es. grafo completo se chiedi tutte le relazioni tra progetti).</p>
+    <p>Se la conversazione è molto lunga o il servizio risponde con limiti di utilizzo, l’app può avvisarti: riduci il contesto o riprova più tardi.</p>
+
+    <h1 id="licenza">Licenza e aggiornamenti</h1>
+    <ul>
+      <li><strong>Prova (30 giorni):</strong> su una macchina puoi usare l’app in <strong>Analisi</strong> (capire la solution, chat); <strong>non</strong> puoi modificare i sorgenti. Scaduta, senza licenza l’app è bloccata finché non attivi SoftStore.</li>
+      <li><strong>Livelli licenza</strong> (cumulativi — il superiore include gli inferiori):
+        <ul>
+          <li><strong>Solo Analisi</strong> — come la prova: capire, niente scrittura sui file.</li>
+          <li><strong>Analisi + Manutenzione</strong> — anche correzioni su file già esistenti (con conferma).</li>
+          <li><strong>Tutto compreso (Sviluppo)</strong> — analisi, manutenzione, creazione ed eliminazione file (con conferma).</li>
+        </ul>
+      </li>
+      <li><strong>Attiva Licenza</strong> e <strong>Licenza Attivata</strong> aprono la gestione SoftStore condivisa con NetPublisher. Con una licenza commerciale puoi consultare i dati disponibili di prodotto, piano, acquirente e scadenza e copiare la chiave.</li>
+      <li>Per attivare online, scegli <strong>Attiva Licenza</strong> dal riepilogo, incolla la chiave e premi <strong>Attiva</strong>. Se ti serve una chiave, premi <strong>Ottieni una licenza su SoftStore</strong>. Inserisci email e codice OTP se SoftStore richiede di associare la postazione.</li>
+      <li>Per usare un file SoftStore, scegli <strong>Importa licenza</strong> e seleziona il file <code>.key</code> per CodeMasterAI. L’importazione verifica prodotto, validità e associazione alla postazione. Dopo l’attivazione o dopo aver chiuso il riepilogo a importazione riuscita, riapri CodeMasterAI per applicare la licenza salvata.</li>
+      <li><strong>Aggiornamenti:</strong> verifica silenziosa all’avvio; se disponibili compare il pulsante rosso. Al click l’app si chiude, si aggiorna e si riapre.</li>
+    </ul>
+    <div class="nota">In Preferenze vedi solo le modalità ammesse dalla licenza. Se una solution aveva una modalità non più inclusa, l’app la abbassa automaticamente a quella massima consentita.</div>
+
+    <h1 id="problemi">Problemi frequenti</h1>
+    <ul>
+      <li><strong>Errore grave imprevisto</strong> — compare un messaggio a video con la causa breve; l’app <strong>resta aperta</strong>. I dettagli (traccia completa) finiscono in <strong>Vedi Log</strong> (righe che iniziano con RUNTIME o Chat) e nel file di log giornaliero. Se c’è connessione può partire anche un avviso tecnico allo sviluppatore (senza password né chiavi). Se il problema resta, contatta l’assistenza.</li>
+      <li><strong>Chiedi di correggere un bug in chat</strong> — l’assistente ricostruisce il percorso che ha causato il problema e propone una correzione sul funzionamento reale. Non si limita ad aggiungere controlli che «saltano» il pezzo in errore solo per far sparire il messaggio. Dettaglio: sezione <a href="#qualita-codice">Qualità del codice proposto</a>.</li>
+      <li><strong>La proposta sembra una toppa</strong> — se salta pezzi senza spiegare, inventa comportamenti non chiesti o rinomina cose senza motivo: rispondi <strong>no</strong>, spiega cosa non va e chiedi di rifare sulla causa. Non dare ok «tanto compila».</li>
+      <li><strong>L’assistente chiede un intervento più ampio</strong> — non è un blocco: sta evitando una scorciatoia. Scegli se autorizzare il perimetro più largo, limitare il fix, o annullare.</li>
+      <li><strong>MSBuild non compatibile</strong> — l’app ti avvisa (all’avvio, in Preferenze → <strong>Verifica…</strong>, o dopo un carico fallito) e apre la scelta tra le versioni trovate sul PC. Scegli <strong>Visual Studio Community / Professional / Enterprise</strong>; evita Build Tools se compare anche VS completo. Dopo il salvataggio, se richiesto, <strong>riavvia</strong> CodeMasterAI. In <strong>Vedi Log</strong> resta il dettaglio tecnico; l’app può continuare con una lettura alternativa dei sorgenti finché non correggi il percorso.</li>
+      <li><strong>Timeout / errore «Servizio AI»</strong> — se compare un avviso che inizia con <strong>Servizio AI:</strong>, il modello o l’endpoint AI non ha completato la risposta entro il limite. Il testo e i passaggi già mostrati in chat <strong>restano</strong>; l’avviso viene <strong>accodato</strong> sotto (non sostituisce la bozza). Premere <strong>Conferma</strong> avvia un nuovo tentativo con il contesto della chat. Se il timeout si ripete, controlla modello e indirizzo in Impostazioni AI o prova un altro servizio; aumenta il Timeout solo se il servizio risponde lentamente. In <strong>Vedi Log</strong> resta il dettaglio.</li>
+      <li><strong>Chat bloccata / modalità sbagliata</strong> — Preferenze → passa a Manutenzione (modificare) o Sviluppo (anche creare/eliminare file), se la licenza le include; in prova resti in Analisi.</li>
+      <li><strong>Conversazione o Storico non si vedono</strong> — serve Microsoft Edge WebView2. L’app avvisa con un messaggio se manca: installa <strong>SoftStore Runtime</strong> (il programma inviato per email / dal negozio SoftStore) oppure WebView2 Runtime da Microsoft, poi riavvia CodeMasterAI. Se serve aiuto, usa l’indirizzo di assistenza indicato nel messaggio. Se invece CodeMasterAI non si apre affatto, sul PC manca .NET 8 Desktop: anche in quel caso installa SoftStore Runtime.</li>
+      <li><strong>App bloccata in prova scaduta</strong> — attiva una licenza SoftStore (30 giorni di prova su una macchina).</li>
+      <li><strong>Modifica non applicabile</strong> — il testo da sostituire non coincide più: allega di nuovo i file alla domanda e chiedi di nuovo le correzioni.</li>
+      <li><strong>Modifica rifiutata (fuori area)</strong> — il percorso non è sotto la cartella aperta.</li>
+      <li><strong>Dopo Ripristina i file sembrano vecchi/nuovi</strong> — premi Aggiorna / F5 sull’elenco file.</li>
+      <li><strong>Non trovo una chat passata</strong> — usa Storico chat (non la Cronologia della sola sessione corrente); Svuota archivia, non elimina dallo Storico.</li>
+    </ul>
+
+  </main>
+</body>
+</html>

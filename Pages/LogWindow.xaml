@@ -1,0 +1,74 @@
+<Window x:Class="CodeMasterAI.Pages.LogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Registro servizio — CodeMasterAI"
+        Height="560" Width="820"
+        MinHeight="380" MinWidth="560"
+        WindowStartupLocation="CenterOwner">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="12">
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+        <Button DockPanel.Dock="Right" Content="Chiudi" MinWidth="90" Padding="12,4"
+                IsCancel="True" Click="Chiudi_OnClick" Margin="8,0,0,0"/>
+        <Button DockPanel.Dock="Right" Content="Pulisci log" MinWidth="100" Padding="12,4"
+                Click="Pulisci_OnClick" Margin="8,0,0,0"
+                ToolTip="Svuota solo il registro (la cronologia resta)"/>
+        <Button DockPanel.Dock="Right" Content="Esporta…" MinWidth="100" Padding="12,4"
+                Click="Esporta_OnClick"
+                ToolTip="Salva il registro in un file Markdown (*.md)"/>
+        <TextBlock Text="Registro servizio" FontWeight="SemiBold" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Theme.Foreground}"/>
+      </DockPanel>
+      <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,10"
+                 Style="{DynamicResource Theme.Muted}"
+                 Text="Diario dell’operato di CodeMasterAI e del servizio AI: passi di elaborazione, classificazione, chiamate al modello, retry, policy, patch e errori. Ogni riga inizia con data e ora. Serve a capire loop macchinosi, incongruenze e tempi anomali (es. risposte molto lunghe). Non sostituisce la chat: qui trovi il dietro le quinte."/>
+      <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="2"
+              Background="{DynamicResource Theme.Surface}">
+        <DataGrid x:Name="GridLog" FontFamily="Segoe UI" FontSize="10pt"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserReorderColumns="True" CanUserResizeRows="False"
+                  SelectionMode="Extended" SelectionUnit="FullRow"
+                  ClipboardCopyMode="IncludeHeader" RowHeaderWidth="0"
+                  AlternationCount="2" GridLinesVisibility="Horizontal"
+                  HorizontalGridLinesBrush="#FFE5EAF0"
+                  VirtualizingPanel.IsVirtualizing="True"
+                  VirtualizingPanel.VirtualizationMode="Recycling"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Auto"
+                  Background="Transparent" Foreground="{DynamicResource Theme.Foreground}"
+                  BorderThickness="0"
+                  ToolTip="Seleziona una o più righe e copia con Ctrl+C; Ctrl+A seleziona tutto.">
+          <DataGrid.Resources>
+            <Style TargetType="DataGridRow">
+              <Setter Property="Background" Value="#FFF9FBFD"/>
+              <Setter Property="BorderBrush" Value="#FFE5EAF0"/>
+              <Setter Property="BorderThickness" Value="0,0,0,1"/>
+              <Style.Triggers>
+                <Trigger Property="ItemsControl.AlternationIndex" Value="1">
+                  <Setter Property="Background" Value="#FFF1F5F9"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter Property="Background" Value="#FFDCEBFA"/>
+                  <Setter Property="Foreground" Value="#FF172B42"/>
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </DataGrid.Resources>
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Ora" Binding="{Binding Ora}" Width="145"/>
+            <DataGridTextColumn Header="Tipo" Binding="{Binding Tipo}" Width="105"/>
+            <DataGridTemplateColumn Header="Dettaglio" Width="*">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Dettaglio}" TextWrapping="Wrap"
+                             Padding="7,4" VerticalAlignment="Center"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Border>
+    </DockPanel>
+  </Border>
+</Window>

@@ -1,0 +1,104 @@
+<Window x:Class="CodeMasterAI.Pages.SchedaSessioneWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sessione attiva — CodeMasterAI"
+        Height="600" Width="720"
+        MinHeight="420" MinWidth="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="16">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Text="Sessione attiva"
+                 FontWeight="SemiBold" FontSize="16" Margin="0,0,0,6"
+                 Foreground="{DynamicResource Theme.Foreground}"/>
+      <TextBlock DockPanel.Dock="Top" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Style="{DynamicResource Theme.Muted}"
+                 Text="Promemoria per l’assistente: obiettivo e scelte restano tra una domanda e l’altra. Compila ciò che conta, Salva. Una voce per riga (tranne Obiettivo)."/>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+        <Button Content="Azzera" MinWidth="100" Padding="14,6" Margin="0,0,8,0"
+                Click="Azzera_OnClick"
+                ToolTip="Svuota la sessione attiva e cancella il file salvato"/>
+        <Button Content="Annulla" MinWidth="100" Padding="14,6" Margin="0,0,8,0"
+                IsCancel="True" Click="Annulla_OnClick"/>
+        <Button Content="Salva" MinWidth="110" Padding="14,6"
+                Style="{DynamicResource Theme.AccentButton}"
+                IsDefault="True" Click="Salva_OnClick"/>
+      </StackPanel>
+      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Border Style="{DynamicResource Theme.Card}" BorderThickness="1" Padding="12">
+          <StackPanel>
+            <TextBlock Text="Obiettivo" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <Grid Margin="0,0,0,12">
+              <TextBlock x:Name="PhObiettivo" Style="{DynamicResource Theme.Muted}"
+                         Text="Es. Aggiungere export CSV nella griglia ordini senza toccare il DB"
+                         FontStyle="Italic" Opacity="0.7" Margin="10,8,8,0"
+                         VerticalAlignment="Top" IsHitTestVisible="False"/>
+              <TextBox x:Name="TxtObiettivo" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="56" VerticalContentAlignment="Top" Padding="8,6"
+                       VerticalScrollBarVisibility="Auto" Background="Transparent"
+                       TextChanged="Campo_OnTextChanged"
+                       ToolTip="Cosa stai cercando di ottenere in questa sessione"/>
+            </Grid>
+
+            <TextBlock Text="Decisioni" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <Grid Margin="0,0,0,12">
+              <TextBlock x:Name="PhDecisioni" Style="{DynamicResource Theme.Muted}"
+                         Text="Es.&#x0a;Usare CsvHelper invece di stringhe manuali&#x0a;Solo colonna Totale e DataOrdine in export"
+                         FontStyle="Italic" Opacity="0.7" Margin="10,8,8,0"
+                         VerticalAlignment="Top" IsHitTestVisible="False"/>
+              <TextBox x:Name="TxtDecisioni" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="72" VerticalContentAlignment="Top" Padding="8,6"
+                       VerticalScrollBarVisibility="Auto" Background="Transparent"
+                       TextChanged="Campo_OnTextChanged"
+                       ToolTip="Una decisione per riga (scelte già prese)"/>
+            </Grid>
+
+            <TextBlock Text="Vincoli" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <Grid Margin="0,0,0,12">
+              <TextBlock x:Name="PhVincoli" Style="{DynamicResource Theme.Muted}"
+                         Text="Es.&#x0a;Niente breaking change sulle API pubbliche&#x0a;Compatibile con .NET 8"
+                         FontStyle="Italic" Opacity="0.7" Margin="10,8,8,0"
+                         VerticalAlignment="Top" IsHitTestVisible="False"/>
+              <TextBox x:Name="TxtVincoli" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="56" VerticalContentAlignment="Top" Padding="8,6"
+                       VerticalScrollBarVisibility="Auto" Background="Transparent"
+                       TextChanged="Campo_OnTextChanged"
+                       ToolTip="Un vincolo per riga (limiti non negoziabili)"/>
+            </Grid>
+
+            <TextBlock Text="Punti aperti" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <Grid Margin="0,0,0,12">
+              <TextBlock x:Name="PhPuntiAperti" Style="{DynamicResource Theme.Muted}"
+                         Text="Es.&#x0a;Separatore CSV: ; o , ?&#x0a;Serve encoding UTF-8 con BOM?"
+                         FontStyle="Italic" Opacity="0.7" Margin="10,8,8,0"
+                         VerticalAlignment="Top" IsHitTestVisible="False"/>
+              <TextBox x:Name="TxtPuntiAperti" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="72" VerticalContentAlignment="Top" Padding="8,6"
+                       VerticalScrollBarVisibility="Auto" Background="Transparent"
+                       TextChanged="Campo_OnTextChanged"
+                       ToolTip="Un punto aperto per riga (da chiarire)"/>
+            </Grid>
+
+            <TextBlock Text="File in lavoro" FontWeight="SemiBold" Margin="0,0,0,4"
+                       Foreground="{DynamicResource Theme.Foreground}"/>
+            <Grid>
+              <TextBlock x:Name="PhFileInLavoro" Style="{DynamicResource Theme.Muted}"
+                         Text="Es.&#x0a;src/Ui/OrdiniView.xaml.cs&#x0a;src/Servizi/ExportCsvService.cs"
+                         FontStyle="Italic" Opacity="0.7" Margin="10,8,8,0"
+                         VerticalAlignment="Top" IsHitTestVisible="False"/>
+              <TextBox x:Name="TxtFileInLavoro" AcceptsReturn="True" TextWrapping="Wrap"
+                       MinHeight="56" VerticalContentAlignment="Top" Padding="8,6"
+                       VerticalScrollBarVisibility="Auto" Background="Transparent"
+                       TextChanged="Campo_OnTextChanged"
+                       ToolTip="Un percorso o nome file per riga"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

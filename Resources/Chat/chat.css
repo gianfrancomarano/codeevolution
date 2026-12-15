@@ -1,0 +1,1015 @@
+/* Conversazione CodeMasterAI (WebView2) — CSS interno, senza Bootstrap. */
+:root {
+  --cmai-fg: #212529;
+  --cmai-muted: #6c757d;
+  --cmai-line: #dee2e6;
+  /* Domanda utente: azzurro paglierino chiaro. */
+  --cmai-user-bg: #eaf3f8;
+  --cmai-user-border: #c5d6e4;
+  --cmai-user-fg: #0a2a5c;
+  --cmai-accent: #0d6efd;
+  --cmai-user-accent: #5a7a9a;
+  /* Codice: testo nero stile VS Light; sfondo blocco resta paglierino per distinguere Cerca/Sost. */
+  --cmai-code-bg: #faf6e4;
+  --cmai-code-fg: #000000;
+  --cmai-code-border: #e6d9a8;
+  --cmai-cerca-bg: #faf6e4;
+  --cmai-cerca-border: #e6d9a8;
+  --cmai-cerca-label: #efe8c8;
+  --cmai-cerca-accent: #c9a227;
+  --cmai-cerca-fg: #000000;
+  /* Sostituisci: verde chiaro paglierino (definitivo). */
+  --cmai-sost-bg: #eef6e8;
+  --cmai-sost-border: #c5dfb8;
+  --cmai-sost-label: #e2efd6;
+  --cmai-sost-accent: #7cb86a;
+  --cmai-sost-fg: #000000;
+  /* Alert: rosso paglierino. File suggeriti: arancio. Conferma/dialogo: grigio. */
+  --cmai-alert-bg: #f8e8e6;
+  --cmai-alert-border: #e8c4c0;
+  --cmai-alert-fg: #842029;
+  --cmai-file-sug-bg: #fff4e6;
+  --cmai-file-sug-border: #ffd9a8;
+  --cmai-file-sug-accent: #d4a017;
+  --cmai-file-sug-fg: #7a4a08;
+  --cmai-dialog-bg: #f4f3ef;
+  --cmai-dialog-border: #ddd9d0;
+  --cmai-dialog-fg: #3a3a36;
+  --cmai-tool-bg: #eef1f4;
+  --cmai-tool-border: #cfd6df;
+  --cmai-tool-fg: #2a3340;
+  --cmai-ott-bg: var(--cmai-sost-bg);
+  --cmai-ott-border: var(--cmai-sost-border);
+}
+html, body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  padding: 10px 14px 16px;
+  /* Spazio sotto l'ultima risposta: non si appiccica alla barra input della chat. */
+  padding-bottom: 3.2em;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-fg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Riempie la larghezza del pannello/finestra (si ridimensiona con lo splitter). */
+.cmai-wrap {
+  width: 100%;
+  max-width: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-bottom: 2.5em;
+}
+.cmai-table-wrap {
+  margin: 8px 0 12px;
+  overflow-x: hidden;
+  border: 1px solid var(--cmai-line);
+  border-radius: 6px;
+  max-width: 100%;
+}
+.cmai-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cmai-table th,
+.cmai-table td {
+  border: 1px solid var(--cmai-line);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-table th {
+  background: #eef2f7;
+  font-weight: 600;
+  color: #1a2030;
+}
+.cmai-table tr:nth-child(even) td { background: #fafbfc; }
+.cmai-empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--cmai-muted);
+}
+.cmai-hint {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: var(--cmai-dialog-fg);
+  background: var(--cmai-dialog-bg);
+  border: 1px solid var(--cmai-dialog-border);
+  border-radius: 6px;
+}
+/* Turno utente: allineato a destra (risposte AI a sinistra, leggibilità). */
+.cmai-card {
+  width: fit-content;
+  max-width: min(92%, 42em);
+  margin: 0 0 8px auto;
+  border: 1px solid var(--cmai-user-border);
+  border-right: 3px solid var(--cmai-user-accent);
+  border-radius: 6px;
+  background: var(--cmai-user-bg);
+  scroll-margin-top: 10px;
+  box-sizing: border-box;
+}
+.cmai-card-body {
+  width: 100%;
+  max-width: none;
+  padding: 6px 10px;
+  text-align: left;
+}
+.cmai-user {
+  display: block;
+  width: 100%;
+  max-width: none;
+  color: var(--cmai-user-fg);
+  font-weight: 400;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Conferma / Continua / Modifica: DarkRed su arancio pastello chiaro. */
+.cmai-card-continua {
+  border: 1px solid #f0d4b8;
+  border-right: 3px solid darkred;
+  background: #fff4e8;
+}
+.cmai-user.cmai-user-continua {
+  color: darkred !important;
+  font-weight: 700 !important;
+}
+/* Risposta AI: piena larghezza, wrappable. */
+.cmai-block {
+  width: 100%;
+  max-width: none;
+  margin: 0 0 14px;
+}
+.cmai-ai {
+  width: 100%;
+  max-width: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-ai p, .cmai-ai li, .cmai-ai h4, .cmai-ai h5, .cmai-ai h6 {
+  max-width: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+/* Traccia dei passi di analisi (sotto il prompt, prima dello stream). */
+.cmai-trace {
+  margin: 4px 0 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cmai-muted);
+  background: #f8f9fa;
+  border: 1px solid var(--cmai-line);
+  border-radius: 6px;
+}
+.cmai-trace-step { margin: 1px 0; }
+.cmai-trace-step::before { content: "•  "; color: var(--cmai-accent); }
+.cmai-trace-fatto::before { content: "✓  "; color: #198754; }
+.cmai-trace-attivo { color: var(--cmai-fg); font-weight: 600; }
+.cmai-trace-attivo::before { content: "●  "; color: var(--cmai-accent); animation: cmai-pulse 1.1s infinite; }
+/* A fine turno: tutti i passi restano in grigio chiaro (non si nasconde la traccia). */
+.cmai-trace.cmai-trace-completa {
+  color: #9aa3b2;
+  background: #f4f5f7;
+  border-color: #e8eaee;
+}
+.cmai-trace.cmai-trace-completa .cmai-trace-step { color: #9aa3b2; font-weight: 400; }
+.cmai-trace.cmai-trace-completa .cmai-trace-step::before { content: "✓  "; color: #a8b0bc; animation: none; }
+@keyframes cmai-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+.cmai-ai h1, .cmai-ai h2, .cmai-ai h3,
+.cmai-ai h4, .cmai-ai h5, .cmai-ai h6 {
+  font-weight: 600;
+  color: #1a2030;
+  line-height: 1.35;
+}
+.cmai-ai h1 { font-size: 18px; margin: 14px 0 8px; }
+.cmai-ai h2 { font-size: 16px; margin: 12px 0 6px; border-bottom: 1px solid var(--cmai-line); padding-bottom: 3px; }
+.cmai-ai h3 { font-size: 15px; margin: 10px 0 5px; }
+.cmai-ai h4 { font-size: 15px; margin: 10px 0 4px; }
+.cmai-ai h5 { font-size: 14px; margin: 8px 0 3px; }
+.cmai-ai h6 { font-size: 13.5px; margin: 6px 0 2px; }
+.cmai-ai p { margin: 0 0 4px; }
+.cmai-ai ul, .cmai-ai ol { margin: 0 0 8px; padding-left: 1.4em; }
+.cmai-ai li { margin: 0 0 3px; }
+/* Processo / passi: elenco puntato senza riquadro (niente sfondo né bordo). */
+.cmai-processo {
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+.cmai-processo .cmai-tool-list {
+  margin: 0.15em 0 0.4em 1.15em;
+  padding: 0;
+  list-style: disc;
+  background: transparent;
+  border: none;
+}
+.cmai-processo .cmai-tool {
+  display: list-item;
+  margin: 0 0 3px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #b8c0cc;
+  white-space: pre-wrap;
+}
+.cmai-processo .cmai-tool .cmai-tool-list {
+  margin: 0.15em 0 0.2em 1em;
+}
+@media print {
+  .cmai-btn-anteprima, .cmai-btn-accetta, .cmai-btn-ripristina, .cmai-file-check { display: none !important; }
+  .cmai-tool, .cmai-processo { display: block !important; }
+  .cmai-card { page-break-inside: avoid; }
+}
+.cmai-stream {
+  display: block;
+  width: 100%;
+  max-width: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+/* Stream live = tipografia chat (body / .cmai-ai). Fence solo a chiusura. */
+.cmai-stream-live {
+  display: block;
+  width: 100%;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-fg);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-stream-live .cmai-stream-p {
+  margin: 0 0 4px;
+  max-width: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-stream-live .cmai-stream-li { margin: 0 0 3px; padding-left: 0.2em; }
+.cmai-stream-live h2, .cmai-stream-live h3 {
+  margin: 10px 0 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cmai-stream-live code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  background: #f5f5f0;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.cmai-stream-live pre.cmai-code {
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+/* Attesa fence (nessun sorgente Mermaid/codice a pezzi). */
+.cmai-stream-fence-wait {
+  display: none;
+  margin: 4px 0 6px;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-muted);
+}
+.cmai-stream-fence-wait::after {
+  content: "▍";
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--cmai-accent, #3b82f6);
+  animation: cmai-stream-caret 1.05s steps(1) infinite;
+}
+/* Coda aperta prosa (non fence): testo grezzo + cursore. */
+.cmai-stream-tail {
+  display: none;
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: inherit;
+}
+.cmai-stream-tail::after {
+  content: "▍";
+  display: inline-block;
+  margin-left: 1px;
+  color: var(--cmai-accent, #3b82f6);
+  animation: cmai-stream-caret 1.05s steps(1) infinite;
+}
+@keyframes cmai-stream-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+/* Codice generico: giallo chiaro paglierino. */
+.cmai-code {
+  background: var(--cmai-code-bg);
+  color: var(--cmai-code-fg);
+  border: 1px solid var(--cmai-code-border);
+  border-left: 3px solid #f9a825;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  font-size: 13px;
+  line-height: 1.45;
+  font-family: Consolas, "Cascadia Mono", "Cascadia Code", "Courier New", monospace;
+}
+.cmai-code code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  white-space: inherit;
+  font-family: inherit;
+  tab-size: inherit;
+  -moz-tab-size: inherit;
+}
+/* Passi attività: elenco puntato grigio chiaro in chat (oltre alla status bar). */
+.cmai-stream-live .cmai-processo,
+.cmai-ai .cmai-processo {
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.cmai-stream-live .cmai-tool-list,
+.cmai-ai .cmai-tool-list {
+  margin: 0.1em 0 0.5em 1.2em;
+  padding: 0;
+  list-style: disc;
+  color: #a8b0bc;
+}
+.cmai-tool {
+  display: list-item;
+  margin: 0 0 3px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #a8b0bc;
+  font-size: 13px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.45;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-stream-step {
+  color: #a8b0bc;
+}
+.cmai-tool-label { color: inherit; font-family: inherit; font-size: inherit; white-space: inherit; }
+.cmai-processo {
+  color: #b8c0cc;
+}
+.cmai-processo h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c2cad6;
+  margin: 0 0 4px;
+  border: none;
+  padding: 0;
+}
+.cmai-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.cmai-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cmai-tool-border);
+  background: var(--cmai-tool-bg);
+  color: var(--cmai-tool-fg);
+  font-size: 12px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:not(.cmai-profilo-programmatore) .cmai-attachments {
+  display: none;
+}
+/* Mappa: SVG 14px (come chat) + selettore disposizione; Anteprima MSAGL. */
+.cmai-mermaid-blocco { margin: 8px 0 12px; }
+.cmai-mermaid-azioni {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+.cmai-mermaid-tipo-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-muted);
+}
+.cmai-mermaid-tipo {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-fg);
+  padding: 3px 8px;
+  border: 1px solid var(--cmai-line);
+  border-radius: 4px;
+  background: #fff;
+  max-width: 11em;
+}
+.cmai-btn-anteprima {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  background: #f1f6ff;
+  color: #0d47a1;
+  border: 1px solid #b6d4fe;
+  border-radius: 4px;
+}
+.cmai-btn-anteprima:hover { background: #e2eefc; }
+.cmai-mermaid-wrap {
+  margin: 0 0 4px;
+  padding: 6px;
+  background: #fafbfc;
+  border: 1px solid var(--cmai-line);
+  border-radius: 8px;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  /* Altezza = contenuto intero; solo scroll orizzontale se il grafo è più largo. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-sizing: border-box;
+}
+/* Stesso layout Anteprima (MSAGL PNG): dimensione naturale, niente taglio in altezza. */
+.cmai-mermaid-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  object-fit: none;
+  background: #fff;
+}
+/* Fallback SVG: proporzioni naturali, senza schiacciare in altezza. */
+.cmai-mermaid-svg {
+  display: block;
+  width: max-content;
+  max-width: none;
+  height: auto;
+}
+.cmai-mermaid-svg svg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+/* Stessi caratteri della chat (body 14px Segoe UI). */
+.cmai-mermaid-svg text,
+.cmai-mermaid-svg tspan {
+  font-family: "Segoe UI", system-ui, sans-serif !important;
+  font-size: 14px !important;
+  fill: var(--cmai-fg);
+}
+.cmai-mermaid-wrap .mermaid,
+.cmai-mermaid-src .mermaid {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cmai-fg);
+}
+.cmai-mermaid-src {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--cmai-muted);
+}
+.cmai-mermaid-src summary { cursor: pointer; user-select: none; }
+.cmai-mermaid-src pre {
+  margin: 6px 0 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 8px;
+  background: #fafbfc;
+  border: 1px solid var(--cmai-line);
+  border-radius: 6px;
+}
+.cmai-mermaid-hint {
+  margin: 0 0 12px;
+  font-size: 11px;
+  color: var(--cmai-muted);
+}
+/* Errore (fence ```errore): giallo paglierino chiaro — tab + font come VS. */
+.cmai-code-errore {
+  background: var(--cmai-cerca-bg);
+  color: #000000;
+  border: 1px solid var(--cmai-cerca-border);
+  border-left: 3px solid var(--cmai-cerca-accent);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  font-size: 13px;
+  line-height: 1.45;
+  font-family: Consolas, "Cascadia Mono", "Cascadia Code", "Courier New", monospace;
+}
+.cmai-code-errore code { background: transparent; padding: 0; color: inherit; white-space: inherit; }
+/* Correzione proposta: elenco file (documento) + Cerca/Sostituisci. */
+.cmai-patch-file-title { margin: 0.55em 0 0.2em; font-family: "Segoe UI", system-ui, sans-serif; }
+.cmai-patch-file-list {
+  margin: 0.15em 0 0.65em 1.15em;
+  padding: 0;
+  list-style: disc;
+}
+.cmai-patch-file-item { margin: 0.2em 0; font-family: "Segoe UI", system-ui, sans-serif; font-size: 13.5px; }
+.cmai-tool-list { margin: 0.2em 0 0.4em 1.1em; padding: 0; list-style: disc; }
+.cmai-tool-line { margin: 0.15em 0; }
+.cmai-patch-file {
+  margin: 10px 0 6px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0d47a1;
+}
+.cmai-patch-file-link { color: #0d47a1; text-decoration: none; }
+.cmai-patch-file-link:hover { text-decoration: underline; }
+.cmai-patch-block {
+  border-radius: 6px;
+  border: 1px solid #cfd8dc;
+  margin: 0 0 8px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.cmai-patch-block-label {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.cmai-patch-block-body {
+  margin: 0;
+  padding: 10px 12px;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  -o-tab-size: 4;
+  font-size: 13px;
+  line-height: 1.45;
+  font-family: Consolas, "Cascadia Mono", "Cascadia Code", "Courier New", monospace;
+  color: #000000;
+}
+.cmai-patch-block-body code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  white-space: inherit;
+  tab-size: inherit;
+  -moz-tab-size: inherit;
+  font-family: inherit;
+}
+/* Cerca: giallo paglierino chiaro. */
+.cmai-patch-del {
+  background: var(--cmai-cerca-bg);
+  border-color: var(--cmai-cerca-border);
+  border-left: 3px solid var(--cmai-cerca-accent);
+}
+.cmai-patch-del .cmai-patch-block-label { background: var(--cmai-cerca-label); color: var(--cmai-cerca-fg); }
+.cmai-patch-del .cmai-patch-block-body { color: var(--cmai-cerca-fg); }
+/* Sostituisci: verde chiaro paglierino (obbligatorio, anche su pre/code interni). */
+.cmai-patch-add {
+  background: var(--cmai-sost-bg) !important;
+  border-color: var(--cmai-sost-border) !important;
+  border-left: 3px solid var(--cmai-sost-accent) !important;
+}
+.cmai-patch-add .cmai-patch-block-label {
+  background: var(--cmai-sost-label) !important;
+  color: #1b5e20 !important;
+}
+.cmai-patch-add .cmai-patch-block-body,
+.cmai-patch-add .cmai-patch-block-body code,
+.cmai-patch-add pre,
+.cmai-patch-add code {
+  background: var(--cmai-sost-bg) !important;
+  color: #000000 !important;
+}
+/* Sintassi VS Light (keyword blu, commento verde, stringa bordeaux) — !important per battere tint patch. */
+.cmai-hl-keyword,
+.cmai-code .cmai-hl-keyword,
+.cmai-patch-block-body .cmai-hl-keyword,
+.cmai-patch-del .cmai-patch-block-body .cmai-hl-keyword,
+.cmai-patch-add .cmai-patch-block-body .cmai-hl-keyword { color: #0000ff !important; background: transparent !important; }
+.cmai-hl-comment,
+.cmai-code .cmai-hl-comment,
+.cmai-patch-block-body .cmai-hl-comment,
+.cmai-patch-del .cmai-patch-block-body .cmai-hl-comment,
+.cmai-patch-add .cmai-patch-block-body .cmai-hl-comment { color: #008000 !important; background: transparent !important; }
+.cmai-hl-string,
+.cmai-code .cmai-hl-string,
+.cmai-patch-block-body .cmai-hl-string,
+.cmai-patch-del .cmai-patch-block-body .cmai-hl-string,
+.cmai-patch-add .cmai-patch-block-body .cmai-hl-string { color: #a31515 !important; background: transparent !important; }
+/* Legacy (se resta qualche blocco unico). */
+.cmai-patch-proposta {
+  background: var(--cmai-sost-bg);
+  color: #1e3a1a;
+  border: 1px solid #c5dfb8;
+  border-left: 3px solid #7cb86a;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  max-width: 100%;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  tab-size: 4;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+.cmai-patch-proposta code { background: transparent; padding: 0; color: inherit; white-space: inherit; }
+/* Controprova post-esecuzione (```diff): verde = aggiunto, rosso = rimosso. */
+.cmai-diff-controprova {
+  background: #f5f7f9;
+  color: #37474f;
+  border: 1px solid #cfd8dc;
+  border-left: 3px solid #607d8b;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  max-width: 100%;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  tab-size: 4;
+  font-size: 12.5px;
+  line-height: 1.35;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+.cmai-diff-controprova code { background: transparent; padding: 0; color: inherit; white-space: inherit; }
+.cmai-diff-add { display: block; background: #e8f5e9; color: #1b5e20; }
+.cmai-diff-del { display: block; background: #fdecea; color: #b71c1c; }
+.cmai-diff-ctx { display: block; color: #546e7a; }
+/* Proposta già eseguita nello stesso contesto: grigio chiaro, non riproposta. */
+.cmai-patch-proposta-fatta {
+  background: #eceff1 !important;
+  color: #546e7a !important;
+  border-color: #cfd8dc !important;
+  border-left-color: #90a4ae !important;
+  opacity: 1;
+}
+/* Correzione applicata: grigio chiaro + Ripristina. */
+.cmai-patch-applicata {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #eceff1;
+  color: #37474f;
+  border: 1px solid #cfd8dc;
+  border-left: 3px solid #90a4ae;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin: 0 0 8px;
+  font-size: 12.5px;
+}
+.cmai-patch-applicata-corpo {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.cmai-patch-applicata-titolo { font-weight: 600; margin-bottom: 4px; color: #455a64; }
+.cmai-btn-ripristina {
+  flex-shrink: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+  background: #f7faf5;
+  color: #1e3a1a;
+  border: 1px solid #a8c99a;
+  border-radius: 4px;
+}
+.cmai-btn-ripristina:hover { background: #e2efda; }
+.cmai-btn-accetta {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  margin-bottom: 6px;
+  background: #fff8e7;
+  color: #8a4b08;
+  border: 1px solid #ffe0b2;
+  border-radius: 4px;
+}
+/* Sezione di ottimizzazione / codice proposto: verde chiaro paglierino. */
+.cmai-ottimizza {
+  background: var(--cmai-ott-bg);
+  border: 1px solid var(--cmai-ott-border);
+  border-left: 3px solid #7cb86a;
+  border-radius: 4px;
+  padding: 4px 10px 2px;
+  margin: 0 0 8px;
+}
+.cmai-ottimizza h5, .cmai-ottimizza h6 { margin-top: 4px; }
+.cmai-file-link, a {
+  color: #0b5ed7;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cmai-alert {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--cmai-alert-fg);
+  background: var(--cmai-alert-bg);
+  border: 1px solid var(--cmai-alert-border);
+}
+/* Checkpoint Backup / alert: rosso paglierino, testo scuro. */
+.cmai-alert-backup {
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cmai-alert-fg);
+  background: var(--cmai-alert-bg);
+  border: 1px solid var(--cmai-alert-border);
+  border-left: 3px solid #c45c5c;
+}
+.cmai-alert-info {
+  margin: 6px 0 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  white-space: normal;
+  color: var(--cmai-dialog-fg);
+  background: var(--cmai-dialog-bg);
+  border: 1px solid var(--cmai-dialog-border);
+}
+/* Conferma patch / continua / modifica: DarkRed + arancio pastello chiaro. */
+.cmai-alert-conferma {
+  margin: 10px 0 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  line-height: 1.4;
+  white-space: normal;
+  color: darkred;
+  background: #fff4e8;
+  border: 1px solid #f0d4b8;
+  border-left: 4px solid darkred;
+  box-shadow: 0 1px 2px rgba(139, 0, 0, 0.06);
+}
+.cmai-conferma-titolo {
+  font-size: 14px;
+  font-weight: 700;
+  color: darkred;
+  margin: 0 0 10px;
+  letter-spacing: 0.01em;
+}
+.cmai-conferma-scelte {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  align-items: center;
+  margin: 0 0 8px;
+}
+.cmai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+  user-select: none;
+}
+.cmai-chip-ico {
+  font-size: 14px;
+  line-height: 1;
+}
+.cmai-chip-si { color: #1b5e20; }
+.cmai-chip-no { color: darkred; }
+.cmai-chip-tutte { color: #0d47a1; }
+.cmai-chip-continua { color: #4a148c; }
+.cmai-conferma-hint {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8b3a3a;
+  opacity: 0.9;
+}
+/* Verifica post-patch fallita: arancione pastello. */
+.cmai-alert-warn {
+  margin: 10px 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  color: #7a4a00;
+  background: #fff3e0;
+  border: 1px solid #ffcc80;
+  border-left: 4px solid #ff9800;
+}
+.cmai-alert-warn h2, .cmai-alert-warn h3, .cmai-alert-warn h4 {
+  margin: 0 0 8px;
+  color: #e65100;
+  font-size: 14px;
+}
+.cmai-warn-azioni { margin-top: 10px; }
+.cmai-btn-proponi {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+  color: #7a4a00;
+  background: #ffe0b2;
+  border: 1px solid #ffb74d;
+  border-radius: 6px;
+}
+.cmai-btn-proponi:hover { background: #ffcc80; }
+.cmai-muted { color: var(--cmai-muted); }
+/* Proposta di focus: checkbox + titolo grassetto + descrizione normale (come piano). */
+.cmai-focus-proposta {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  background: var(--cmai-dialog-bg);
+  border: 1px solid var(--cmai-dialog-border);
+  border-left: 3px solid #a8a498;
+  border-radius: 8px;
+  max-width: 100%;
+  font-size: inherit;
+  line-height: 1.55;
+}
+.cmai-focus-interp { margin: 0 0 10px; }
+.cmai-focus-intro { margin: 0 0 10px; color: var(--cmai-muted); }
+.cmai-focus-lista { list-style: none; margin: 0 0 14px; padding: 0; }
+.cmai-focus-row {
+  margin: 0 0 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.cmai-focus-row.cmai-focus-ridondante .cmai-focus-titolo { color: #8b0000; }
+.cmai-focus-label {
+  display: block;
+  cursor: pointer;
+  line-height: 1.55;
+}
+.cmai-focus-check {
+  margin-right: 6px;
+  vertical-align: top;
+  margin-top: 3px;
+}
+.cmai-focus-titolo { font-weight: 700; }
+.cmai-focus-sep { font-weight: 400; }
+.cmai-focus-desc { font-weight: 400; color: inherit; }
+.cmai-focus-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cmai-alert-fg);
+  background: var(--cmai-alert-bg);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+.cmai-focus-azioni { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmai-btn-focus {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #0d6efd;
+  background: #0d6efd;
+  color: #fff;
+  cursor: pointer;
+}
+.cmai-btn-focus-continua {
+  border-color: #7a1010;
+  background: #7a1010;
+  color: #fff;
+  font-weight: 700;
+}
+.cmai-btn-focus:disabled,
+.cmai-btn-focus-continua:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.cmai-btn-focus-sec {
+  border-color: var(--cmai-line);
+  background: #fff;
+  color: var(--cmai-fg);
+}
+/* Conferma Continuazione: DarkRed + arancio pastello (come continua/modifica). */
+.cmai-focus-conferma {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  color: darkred;
+  background: #fff4e8;
+  border: 1px solid #f0d4b8;
+  border-left: 3px solid darkred;
+  border-radius: 8px;
+  max-width: 100%;
+  font-size: inherit;
+  line-height: 1.55;
+}
+.cmai-focus-conferma-intro {
+  margin: 0 0 8px;
+  color: var(--cmai-muted);
+  font-weight: 600;
+}
+.cmai-focus-conferma-lista {
+  margin: 0;
+  padding: 0 0 0 1.25em;
+  list-style: disc;
+}
+.cmai-focus-conferma-lista li {
+  margin: 0 0 6px;
+  padding: 0;
+  color: var(--cmai-fg);
+}
+.cmai-file-elenco {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--cmai-fg);
+  background: var(--cmai-file-sug-bg);
+  border: 1px solid var(--cmai-file-sug-border);
+  border-left: 3px solid var(--cmai-file-sug-accent);
+}
+.cmai-file-elenco-testo { margin-bottom: 5px; font-weight: 600; color: var(--cmai-file-sug-fg); }
+.cmai-file-elenco-lista {
+  margin: 0;
+  padding-left: 1.35em;
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+.cmai-file-row { margin: 3px 0; }
+.cmai-file-row label { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.cmai-file-check { margin: 0; cursor: pointer; }

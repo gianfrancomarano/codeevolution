@@ -1,0 +1,198 @@
+<Window x:Class="CodeMasterAI.Pages.ImpostazioniHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Preferenze — CodeMasterAI"
+        Width="650"
+        Height="860"
+        MinWidth="650"
+        MinHeight="760"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip">
+  <Border Style="{DynamicResource Theme.ContentPanel}" Padding="16" ClipToBounds="True">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <TextBlock Grid.Row="0" Text="Preferenze"
+                 FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12"
+                 Foreground="{DynamicResource Theme.Foreground}"/>
+
+      <TabControl x:Name="TabsPreferenze" Grid.Row="1"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <TabItem x:Name="TabProduzione" Header="Produzione">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Padding="12">
+            <StackPanel HorizontalAlignment="Stretch">
+              <TextBlock Text="Cartella di Produzione" FontWeight="SemiBold" Margin="0,0,0,4"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <Grid Margin="0,0,0,10" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtProduzione" Grid.Column="0" IsReadOnly="True" Padding="6,4"
+                         HorizontalAlignment="Stretch"
+                         TextWrapping="Wrap"
+                         ToolTip="Soluzione/cartella di produzione. «Cambia…» chiude Preferenze e apre il wizard Produzione e modalità."/>
+                <Button Grid.Column="1" Content="Cambia…" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        Click="CambiaProduzione_OnClick"
+                        ToolTip="Chiude Preferenze e apre il wizard per scegliere production e modalità"/>
+              </Grid>
+              <TextBlock Text="Cartella di Lavoro Temporanea" FontWeight="SemiBold" Margin="0,8,0,4"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <Grid Margin="0,0,0,8" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtLavoroTemporanea" Grid.Column="0" Padding="6,4"
+                         HorizontalAlignment="Stretch"
+                         TextWrapping="Wrap"
+                         ToolTip="Opzionale. Cartella radice della copia. Vuota: Manutenzione e Sviluppo modificano la produzione."/>
+                <Button Grid.Column="1" Content="Sfoglia…" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        Click="SfogliaLavoroTemporanea_OnClick"/>
+                <Button Grid.Column="2" Content="Svuota" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        Click="SvuotaLavoroTemporanea_OnClick"/>
+              </Grid>
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,12" Style="{DynamicResource Theme.Muted}"
+                         Text="Opzionale. La scegli tu: l’app non propone un percorso. Se la indichi, in Manutenzione e Sviluppo la produzione viene copiata lì (Importa / Esporta). Se la lasci vuota, le modifiche avvengono direttamente nella cartella di produzione."/>
+              <TextBlock Text="Cartella di Backup" FontWeight="SemiBold" Margin="0,0,0,4"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <Grid Margin="0,0,0,8" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtBackup" Grid.Column="0" Padding="6,4"
+                         HorizontalAlignment="Stretch"
+                         TextWrapping="Wrap"
+                         ToolTip="Obbligatoria. Qui finiscono gli ZIP di Backup, una sottocartella per solution. Deve stare fuori dalla solution."/>
+                <Button Grid.Column="1" Content="Sfoglia…" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top"
+                        Click="SfogliaBackup_OnClick"/>
+              </Grid>
+              <TextBlock TextWrapping="Wrap" Style="{DynamicResource Theme.Muted}"
+                         Text="Obbligatoria. Il pulsante Backup crea lo ZIP in una sottocartella di questo percorso. Le copie già presenti in .cmai restano visibili in Ripristina."/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Sorgenti">
+          <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Padding="12">
+            <StackPanel HorizontalAlignment="Stretch">
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Style="{DynamicResource Theme.Muted}"
+                         Text="Doppio click in Esplora, link in chat e risultati ricerca."/>
+              <RadioButton x:Name="RadioSistema" GroupName="ApriSorgenti" Margin="0,0,0,6"
+                           HorizontalAlignment="Stretch"
+                           Content="App predefinita di Windows"
+                           ToolTip="Apre il file con l'associazione del sistema operativo"/>
+              <RadioButton x:Name="RadioInterno" GroupName="ApriSorgenti"
+                           HorizontalAlignment="Stretch"
+                           Content="Editor interno (AvalonEdit + completamento Roslyn)"
+                           ToolTip="Finestra editor CodeMasterAI con evidenziazione e suggerimenti"/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Ambiente IDE">
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Padding="12">
+            <StackPanel HorizontalAlignment="Stretch">
+              <TextBlock TextWrapping="Wrap" Margin="0,0,0,10" Style="{DynamicResource Theme.Muted}"
+                         Text="CMAI apre solution e progetto di avvio nell’IDE; debug e F5 restano nell’IDE."/>
+              <TextBlock Text="Ambiente di debug" FontWeight="SemiBold" Margin="0,0,0,6"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <RadioButton x:Name="RadioIdeVs" GroupName="AmbienteIde" Margin="0,0,0,6"
+                           HorizontalAlignment="Stretch"
+                           Content="Visual Studio"
+                           ToolTip="Apre la solution con devenv (vswhere se il percorso è vuoto)"/>
+              <RadioButton x:Name="RadioIdeVsCode" GroupName="AmbienteIde" Margin="0,0,0,12"
+                           HorizontalAlignment="Stretch"
+                           Content="Visual Studio Code"
+                           ToolTip="Apre la cartella solution con Code.exe"/>
+              <TextBlock Text="Percorso Visual Studio (devenv.exe)" FontWeight="SemiBold" Margin="0,0,0,4"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <Grid Margin="0,0,0,10" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtIdeVs" Grid.Column="0" Padding="6,4"
+                         HorizontalAlignment="Stretch" TextWrapping="Wrap"
+                         ToolTip="Vuoto: rilevamento automatico (vswhere / comandi-progetto.json)"/>
+                <Button Grid.Column="1" Content="Sfoglia…" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top" Click="SfogliaIdeVs_OnClick"/>
+              </Grid>
+              <TextBlock Text="Percorso Visual Studio Code (Code.exe)" FontWeight="SemiBold" Margin="0,0,0,4"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <Grid Margin="0,0,0,8" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="TxtIdeVsCode" Grid.Column="0" Padding="6,4"
+                         HorizontalAlignment="Stretch" TextWrapping="Wrap"
+                         ToolTip="Vuoto: installazione tipica o comando code sul PATH"/>
+                <Button Grid.Column="1" Content="Sfoglia…" Padding="12,6" Margin="8,0,0,0"
+                        VerticalAlignment="Top" Click="SfogliaIdeVsCode_OnClick"/>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Comandi progetto">
+          <StackPanel Margin="14">
+            <TextBlock TextWrapping="Wrap"
+                       Text="Modifica eseguibili, argomenti e tempi massimi nel file JSON. CMAI legge le modifiche al comando successivo."/>
+            <TextBox x:Name="TxtComandiProgettoPath" Margin="0,10,0,10" IsReadOnly="True" TextWrapping="Wrap"/>
+            <WrapPanel>
+              <Button Content="Apri JSON…" Click="ApriComandiProgetto_OnClick" Padding="10,4" Margin="0,0,8,0"/>
+              <Button Content="Verifica JSON" Click="VerificaComandiProgetto_OnClick" Padding="10,4"/>
+            </WrapPanel>
+            <TextBlock x:Name="TxtComandiProgettoEsito" Margin="0,10,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </TabItem>
+        <TabItem Header="Solution">
+          <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Padding="12">
+            <StackPanel HorizontalAlignment="Stretch">
+              <TextBlock Text="Dati di questa solution (.cmai)" FontWeight="SemiBold" Margin="0,0,0,8"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource Theme.Foreground}"/>
+              <TextBlock x:Name="TxtCmaiInfo" TextWrapping="Wrap" Margin="0,0,0,12"
+                         HorizontalAlignment="Stretch"
+                         Style="{DynamicResource Theme.Muted}"/>
+              <Button x:Name="BtnResetCmai" Content="Reset DB e cache"
+                      Padding="14,6" HorizontalAlignment="Stretch"
+                      Style="{DynamicResource Theme.DangerButton}"
+                      Click="ResetCmai_OnClick"
+                      ToolTip="Cancella database, chat, cache e indici di questa solution. Restano istruzioni e PROGETTO.md."/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+
+      <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <Button Content="Annulla" Padding="14,6" Margin="0,0,8,0"
+                IsCancel="True" Click="Annulla_OnClick"/>
+        <Button Content="Salva" Padding="14,6"
+                Style="{DynamicResource Theme.AccentButton}"
+                IsDefault="True" Click="Salva_OnClick"/>
+      </StackPanel>
+    </Grid>
+  </Border>
+</Window>
